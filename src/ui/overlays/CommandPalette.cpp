@@ -322,6 +322,10 @@ bool CommandPalette::handleKey(enumKeyCodes key) {
 }
 
 void CommandPalette::runSelected() {
+    // Enter can reach both the text field's callback and the layer's key
+    // handler; the first one closes the palette, the second must not fire the
+    // action again (double scene transitions).
+    if (!m_open) return;
     if (m_visible.empty() || m_selected >= m_visible.size()) return;
     auto action = m_items[m_visible[m_selected]].action;
     sfx::click(sfx::sound::DEFAULT_SELECT);
