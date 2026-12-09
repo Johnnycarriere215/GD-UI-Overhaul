@@ -7,7 +7,7 @@
 	"id": "johnnycarriere.synthwave-ui",
 	"early-load": true,
 	"name": "Synthwave UI",
-	"version": "v0.1.2",
+	"version": "v0.1.3",
 	"developer": "Johnnycarriere215",
 	"description": "A dark-glass synthwave and cyberpunk HUD for Geometry Dash's menus and level select.",
 	"repository": "https://github.com/Johnnycarriere215/GD-UI-Overhaul",
@@ -144,9 +144,9 @@
 		"accent": {
 			"type": "string",
 			"name": "HUD accent",
-			"description": "Neon accent for the status bar, dock, level select, overlays and backdrop grid. Cyan is the default synthwave look; magenta and violet recolour the whole HUD. Applies the next time a menu or level select opens.",
+			"description": "Neon accent for the status bar, dock, level select, overlays and backdrop grid. Cyan is the default synthwave look; magenta and violet recolour the whole HUD. GD is a nostalgia preset: classic Geometry Dash blue glass, blue and pink neon and green highlights. Applies the next time a menu or level select opens.",
 			"default": "cyan",
-			"one-of": ["cyan", "magenta", "violet"]
+			"one-of": ["cyan", "magenta", "violet", "gd"]
 		},
 		"synthwave-background": {
 			"type": "bool",

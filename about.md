@@ -10,7 +10,7 @@ A dark-glass synthwave and cyberpunk HUD for Geometry Dash's menus and level sel
 - A two-column level select: a compact searchable list on the left and a large preview card on the right, with a waveform strip, stats, and a glowing Play button.
 - `Ctrl+K` command palette with colour-coded commands, hover/keyboard navigation and short-screen scaling, plus touch entry points in the dock and level-select footer. `Ctrl+F` search, `W/S` navigation and `Enter` to play.
 - One shared palette across settings, level pages, profiles, leaderboards, popups, pause and results.
-- A **HUD accent** setting switches the primary neon between cyan (default), magenta and violet, recolouring the status bar, dock, level select, overlays and backdrop grid.
+- A **HUD accent** setting switches the primary neon between cyan (default), magenta, violet and **GD**, a nostalgia preset with classic Geometry Dash blue glass, blue and pink neon and green highlights. It recolours the status bar, dock, level select, overlays and backdrop grid.
 
 ## Safe to remove
 

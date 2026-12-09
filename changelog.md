@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.3
+
+- Added a fourth HUD accent, **GD**: classic Geometry Dash blue glass, blue/pink neon, green highlights and blue selection fills, for nostalgia
+- Switching back from GD restores the synthwave glass and background tokens, so no blue leftovers carry into the other presets
+
 ## v0.1.2
 
 - Fixed the status bar colliding with itself on 4:3 windows and phones at 150% UI scale: FPS, volume and finally the clock drop out as space runs out, long usernames are shortened, and a very long row of mod buttons shrinks instead of overlapping the profile

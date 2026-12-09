@@ -3,6 +3,7 @@
 #include <Geode/cocos/include/cocos2d.h>
 #include <Geode/loader/Mod.hpp>
 #include <algorithm>
+#include <cctype>
 #include <string>
 #include <vector>
 
@@ -13,39 +14,40 @@ namespace lazer {
 namespace theme {
     // Synthwave palette: deep indigo night, glass panels and neon accents.
     // Kept under the old names so every screen picks the new scheme up at once.
-    constexpr cocos2d::ccColor4B BACKGROUND4 {15, 18, 32, 255};   // glass panel
-    constexpr cocos2d::ccColor4B BACKGROUND5 {10, 11, 22, 255};   // page background
-    constexpr cocos2d::ccColor4B BACKGROUND6 {6, 7, 14, 255};     // deepest background
-    constexpr cocos2d::ccColor4B DARK3 {30, 36, 64, 255};         // raised control
-    constexpr cocos2d::ccColor4B COLOUR3 {124, 58, 237, 255};     // electric violet fill
+    inline cocos2d::ccColor4B BACKGROUND4 {15, 18, 32, 255};      // glass panel
+    inline cocos2d::ccColor4B BACKGROUND5 {10, 11, 22, 255};      // page background
+    inline cocos2d::ccColor4B BACKGROUND6 {6, 7, 14, 255};        // deepest background
+    inline cocos2d::ccColor4B DARK3 {30, 36, 64, 255};            // raised control
+    inline cocos2d::ccColor4B COLOUR3 {124, 58, 237, 255};        // electric violet fill
     inline cocos2d::ccColor4B HIGHLIGHT1 {34, 231, 245, 255};     // accent highlight (recoloured by "accent")
     constexpr cocos2d::ccColor3B CONTENT1 {234, 242, 255};
     constexpr cocos2d::ccColor3B CONTENT2 {199, 211, 240};
     constexpr cocos2d::ccColor3B LIGHT1 {160, 180, 220};
     constexpr cocos2d::ccColor3B FOREGROUND1 {122, 134, 170};
-    constexpr cocos2d::ccColor4B BACKGROUND1 {70, 80, 115, 255};
-    constexpr cocos2d::ccColor4B BACKGROUND2 {52, 60, 90, 255};
-    constexpr cocos2d::ccColor4B BACKGROUND3 {40, 47, 74, 255};
+    inline cocos2d::ccColor4B BACKGROUND1 {70, 80, 115, 255};
+    inline cocos2d::ccColor4B BACKGROUND2 {52, 60, 90, 255};
+    inline cocos2d::ccColor4B BACKGROUND3 {40, 47, 74, 255};
     constexpr cocos2d::ccColor4B DARK2 {28, 34, 58, 255};
     constexpr cocos2d::ccColor4B DARK4 {20, 24, 42, 255};
     constexpr cocos2d::ccColor4B LIGHT3 {190, 160, 255, 255};
     constexpr cocos2d::ccColor4B LIGHT4 {124, 92, 220, 255};
     // Colour4.Darken(x) divides by 1 + x.
-    constexpr cocos2d::ccColor4B BACKGROUND4_DARK {12, 15, 27, 255}; // form controls
+    inline cocos2d::ccColor4B BACKGROUND4_DARK {12, 15, 27, 255};  // form controls
     inline cocos2d::ccColor4B HIGHLIGHT1_DARK {24, 190, 205, 255};
     constexpr cocos2d::ccColor4B ORANGE1 {255, 200, 87, 255};
     constexpr cocos2d::ccColor4B RED1 {255, 77, 109, 255};
-    constexpr cocos2d::ccColor4B PINK3 {255, 63, 164, 255};
+    inline cocos2d::ccColor4B PINK3 {255, 63, 164, 255};
 
-    // Synthwave-specific tokens.
-    constexpr cocos2d::ccColor4B GLASS {15, 18, 32, 217};
-    constexpr cocos2d::ccColor4B GLASS_ELEVATED {22, 27, 46, 232};
-    constexpr cocos2d::ccColor4B GLASS_DEEP {9, 11, 22, 240};
+    // Synthwave-specific tokens. The whole set is reset by applyAccent(), so
+    // switching back from the GD preset restores the synthwave glass.
+    inline cocos2d::ccColor4B GLASS {15, 18, 32, 217};
+    inline cocos2d::ccColor4B GLASS_ELEVATED {22, 27, 46, 232};
+    inline cocos2d::ccColor4B GLASS_DEEP {9, 11, 22, 240};
     inline cocos2d::ccColor4B GLASS_BORDER {129, 222, 255, 64};
     inline cocos2d::ccColor4B NEON_CYAN {34, 231, 245, 255};
     inline cocos2d::ccColor4B NEON_MAGENTA {255, 63, 164, 255};
-    constexpr cocos2d::ccColor4B NEON_VIOLET {124, 58, 237, 255};
-    constexpr cocos2d::ccColor4B NEON_GREEN {57, 255, 154, 255};
+    inline cocos2d::ccColor4B NEON_VIOLET {124, 58, 237, 255};
+    inline cocos2d::ccColor4B NEON_GREEN {57, 255, 154, 255};
     constexpr cocos2d::ccColor3B TEXT {234, 242, 255};
     constexpr cocos2d::ccColor3B MUTED {138, 148, 184};
     inline cocos2d::ccColor4B GRID {34, 231, 245, 64};
@@ -98,7 +100,7 @@ namespace theme {
         return {mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), mix(a.a, b.a)};
     }
 
-    enum class Accent { Cyan, Magenta, Violet };
+    enum class Accent { Cyan, Magenta, Violet, GD };
     inline Accent g_accent = Accent::Cyan;
 
     // The "accent" setting recolours the primary/secondary neon roles. Called
@@ -109,6 +111,24 @@ namespace theme {
         if (auto mod = geode::Mod::get(); mod && mod->hasSetting("accent")) {
             choice = mod->getSettingValue<std::string>("accent");
         }
+        for (auto& c : choice) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+
+        // Synthwave defaults, restored first so switching away from GD works.
+        BACKGROUND1 = {70, 80, 115, 255};
+        BACKGROUND2 = {52, 60, 90, 255};
+        BACKGROUND3 = {40, 47, 74, 255};
+        BACKGROUND4 = {15, 18, 32, 255};
+        BACKGROUND4_DARK = {12, 15, 27, 255};
+        BACKGROUND5 = {10, 11, 22, 255};
+        BACKGROUND6 = {6, 7, 14, 255};
+        DARK3 = {30, 36, 64, 255};
+        COLOUR3 = {124, 58, 237, 255};
+        PINK3 = {255, 63, 164, 255};
+        GLASS = {15, 18, 32, 217};
+        GLASS_ELEVATED = {22, 27, 46, 232};
+        GLASS_DEEP = {9, 11, 22, 240};
+        NEON_VIOLET = {124, 58, 237, 255};
+        NEON_GREEN = {57, 255, 154, 255};
 
         cocos2d::ccColor4B primary;
         cocos2d::ccColor4B secondary;
@@ -120,6 +140,27 @@ namespace theme {
             g_accent = Accent::Violet;
             primary = {167, 139, 250, 255};
             secondary = {255, 63, 164, 255};
+        } else if (choice == "gd") {
+            // Classic Geometry Dash: blue glass, blue neon, pink accents and
+            // the green of its buttons.
+            g_accent = Accent::GD;
+            primary = {0, 170, 255, 255};
+            secondary = {255, 51, 204, 255};
+            BACKGROUND1 = {78, 124, 180, 255};
+            BACKGROUND2 = {56, 96, 150, 255};
+            BACKGROUND3 = {42, 76, 124, 255};
+            BACKGROUND4 = {18, 42, 84, 255};
+            BACKGROUND4_DARK = {10, 26, 52, 255};
+            BACKGROUND5 = {9, 24, 52, 255};
+            BACKGROUND6 = {5, 13, 30, 255};
+            DARK3 = {28, 64, 118, 255};
+            COLOUR3 = {0, 120, 230, 255};
+            PINK3 = {255, 51, 204, 255};
+            GLASS = {18, 42, 84, 220};
+            GLASS_ELEVATED = {26, 58, 112, 235};
+            GLASS_DEEP = {8, 20, 44, 242};
+            NEON_VIOLET = {153, 51, 255, 255};
+            NEON_GREEN = {0, 255, 102, 255};
         } else {
             g_accent = Accent::Cyan;
             primary = {34, 231, 245, 255};

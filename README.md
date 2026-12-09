@@ -2,14 +2,14 @@
 
 **A dark-glass synthwave HUD for Geometry Dash's menus and level select.**
 
-Deep indigo glass, neon light, a perspective grid running to a striped sun, a persistent status bar, a floating navigation dock, and a two-column level select built around a big preview card. Pick **cyan, magenta or violet** as the HUD accent. Everything is drawn in code and ships inside one `.geode`.
+Deep indigo glass, neon light, a perspective grid running to a striped sun, a persistent status bar, a floating navigation dock, and a two-column level select built around a big preview card. Pick **cyan, magenta, violet or classic GD blue** as the HUD accent. Everything is drawn in code and ships inside one `.geode`.
 
 > [!IMPORTANT]
 > This is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn, restyled from top to bottom. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
 >
 > Requires **GD 2.2091**, **Geode 6.1.0** and **Image Plus**. Windows and Android.
 
-**Download:** [Synthwave UI v0.1.2](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [install guide](INSTALL.md) · [changelog](changelog.md)
+**Download:** [Synthwave UI v0.1.3](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [install guide](INSTALL.md) · [changelog](changelog.md)
 
 ## Screenshots
 
@@ -37,7 +37,7 @@ The HTML sources for the previews live in [`docs/mockups/`](docs/mockups/), so t
 - **A level select that leads with the level.** Searchable list on the left; difficulty face, title, creator, song, BPM, waveform, stats and a glowing Play button on the right. Saved, official, map-pack, gauntlet, daily/weekly/event and online lists all use it.
 - **One palette everywhere.** Settings, level pages, profiles, leaderboards, quests, paths, shops, comments, popups, pause and results pick up the same glass-and-neon scheme.
 - **A command palette that feels native.** `Ctrl+K` opens a searchable jump list with per-command accent colours, hover and keyboard navigation, `ENTER` to run, `ESC` to close. It scales itself down on short screens so every command stays visible, and it has touch entry points in the dock and level-select footer.
-- **Three HUD accents.** Cyan by default, plus magenta and violet; the setting recolours the status bar, dock, level select, overlays, borders, selection highlights and the backdrop grid at once.
+- **Four HUD accents, including a GD nostalgia preset.** Cyan by default, plus magenta and violet. **GD** swaps in classic Geometry Dash blue glass, blue and pink neon and green highlights, while the other presets keep the dark synthwave glass. The setting recolours the status bar, dock, level select, overlays, borders, selection highlights and the backdrop grid at once.
 
 ## Controls
 
@@ -98,7 +98,7 @@ Disable *Enable Synthwave UI* (or the whole mod in Geode) to get GD's own menus 
 | Synthwave backdrop | Grid, sun, horizon glow and pyramids |
 | Top status bar | Header with profile, currencies, clock, FPS, volume and search |
 | Bottom dock | Floating navigation dock, palette slot and mod tray |
-| HUD accent | Cyan, magenta or violet across the whole HUD (next menu load) |
+| HUD accent | Cyan, magenta, violet or GD across the whole HUD (next menu load) |
 | Quick command palette | Enables `Ctrl+K` and the palette entry points |
 | Restyle popups / profiles | Dark-glass versions of GD's popups and full profile pages |
 | Restyle pause and results | Optional in-level restyle (off by default) |
