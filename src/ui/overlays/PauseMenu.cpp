@@ -152,27 +152,50 @@ void PauseMenu::build() {
     dim->setContentSize(win);
     this->addChild(dim, -1);
 
-    // "paused", and the level underneath it.
+    // The reference's pause screen: one big bevelled glass plate holding
+    // everything, with the "PAUSED" heading on its own plate over the top edge.
+    m_frame = RoundedBox::plate({10, 10}, k, 22);
+    m_frame->setShadow(26 * k, {0, 0, 0, 150});
+    this->addChild(m_frame, 0);
+    m_titlePlate = RoundedBox::plate({10, 10}, k, 10);
+    this->addChild(m_titlePlate, 0);
+
+    // "paused", and the level underneath it (gold, like the reference).
     m_titleBlock = group();
-    auto title = makeText("paused", Weight::SemiBold, TITLE_SIZE * k);
+    auto title = makeText("PAUSED", Weight::Bold, TITLE_SIZE * k);
     spaceLetters(title, TITLE_SPACING * k);
-    title->setColor(theme::rgb(YELLOW));
+    title->setColor(theme::TEXT);
     m_titleBlock->addChild(title);
     float titleH = TITLE_SIZE * k;
     float blockH = titleH;
     if (level) {
-        std::string text = level->m_levelName;
-        std::string creator = level->m_creatorName;
-        if (!creator.empty() && level->m_levelType != GJLevelType::Editor) text += " by " + creator;
-        if (practice) text += " (practice)";
-        auto desc = makeText(text, Weight::Regular, INFO_SIZE * k);
-        desc->setColor({200, 200, 200});
         float maxW = win.width - 80 * k;
-        if (desc->getScaledContentSize().width > maxW) desc->setScale(desc->getScale() * maxW / desc->getScaledContentSize().width);
-        // Clear of the title's descender (the p hangs below its baseline).
-        blockH += 12 * k + INFO_SIZE * k;
-        desc->setPosition({0, -blockH / 2 + INFO_SIZE * k / 2});
-        m_titleBlock->addChild(desc);
+        float nameSize = INFO_SIZE * 1.8f * k;
+        auto name = makeText(level->m_levelName.empty() ? "unknown" : level->m_levelName, Weight::Bold, nameSize);
+        name->setColor(theme::rgb(theme::GOLD));
+        float nameW = name->getScaledContentSize().width;
+        if (nameW > maxW && nameW > 0) name->setScale(name->getScale() * maxW / nameW);
+        blockH += 10 * k + nameSize;
+        name->setPosition({0, -blockH / 2 + nameSize / 2});
+        m_titleBlock->addChild(name);
+
+        std::string creator = level->m_creatorName;
+        if (!creator.empty() && level->m_levelType != GJLevelType::Editor) {
+            auto by = makeText("by " + creator, Weight::Regular, INFO_SIZE * k);
+            by->setColor({200, 200, 200});
+            float byW = by->getScaledContentSize().width;
+            if (byW > maxW && byW > 0) by->setScale(by->getScale() * maxW / byW);
+            blockH += 4 * k + INFO_SIZE * k;
+            by->setPosition({0, -blockH / 2 + INFO_SIZE * k / 2});
+            m_titleBlock->addChild(by);
+        }
+        if (practice) {
+            auto tag = makeText("practice", Weight::SemiBold, INFO_SIZE * k);
+            tag->setColor(theme::rgb(theme::ACTION_BLUE));
+            blockH += 4 * k + INFO_SIZE * k;
+            tag->setPosition({0, -blockH / 2 + INFO_SIZE * k / 2});
+            m_titleBlock->addChild(tag);
+        }
     }
     title->setPosition({0, blockH / 2 - titleH / 2});
     m_titleBlock->setContentSize({0, blockH});
@@ -296,11 +319,13 @@ void PauseMenu::build() {
         this->addChild(label);
         m_captions.push_back(label);
     };
-    if (practice) middle(icon::PLAY, SIDE_SIZE, BLUE, "normal mode", [layer] { layer->onNormalMode(nullptr); });
-    else middle(icon::GEM, SIDE_SIZE, BLUE, "practice", [layer] { layer->onPracticeMode(nullptr); });
+    // The reference's four big buttons: cyan practice, green continue, gold
+    // retry; quit stays red in the footer.
+    if (practice) middle(icon::PLAY, SIDE_SIZE, theme::ACTION_BLUE, "normal mode", [layer] { layer->onNormalMode(nullptr); });
+    else middle(icon::GEM, SIDE_SIZE, theme::ACTION_BLUE, "practice", [layer] { layer->onPracticeMode(nullptr); });
     m_continueIndex = static_cast<int>(m_middle.size());
-    middle(icon::PLAY, PLAY_SIZE, GREEN, "continue", [layer] { layer->onResume(nullptr); });
-    middle(icon::ROTATE, SIDE_SIZE, YELLOW_DARK, "retry", [layer] { layer->onRestart(nullptr); });
+    middle(icon::PLAY, PLAY_SIZE, theme::ACTION_GREEN, "continue", [layer] { layer->onResume(nullptr); });
+    middle(icon::ROTATE, SIDE_SIZE, theme::ACTION_GOLD, "retry", [layer] { layer->onRestart(nullptr); });
 
     // The footer: quit on its own, then GD's extras.
     float h = FOOTER_HEIGHT * k;
@@ -311,7 +336,7 @@ void PauseMenu::build() {
         return item;
     };
     // Through tryQuit: GD's "confirm exit" option asks first.
-    m_quit = pill(icon::XMARK, "quit", QUIT_RED, [layer] { layer->tryQuit(nullptr); });
+    m_quit = pill(icon::XMARK, "quit", theme::ACTION_RED, [layer] { layer->tryQuit(nullptr); });
     auto extra = [&](char const* glyph, std::string const& label, std::function<void()> action) {
         m_extras.push_back(pill(glyph, label, GRAY4, std::move(action)));
     };
@@ -407,6 +432,27 @@ void PauseMenu::layout() {
     }
     m_infoBlock->setPosition({W / 2, blockTop - rowH - infoGap - infoH / 2});
     m_slidersBlock->setPosition({W / 2, blockTop - rowH - infoGap - infoH - slidersGap});
+
+    // The plate behind everything, from just above the footer to the top edge.
+    if (m_frame) {
+        float frameBottom = FOOTER_MARGIN * k + FOOTER_HEIGHT * k + 4 * k;
+        float frameTop = H - 8 * k;
+        float frameH = std::max(0.f, frameTop - frameBottom);
+        float frameW = std::min(W - 28 * k, 980 * k);
+        m_frame->setContentSize({frameW, frameH});
+        m_frame->setPosition({W / 2, frameBottom + frameH / 2});
+    }
+    // And the plate under the heading, straddling the frame's top edge.
+    if (m_titlePlate) {
+        float plateW = TITLE_SIZE * k * 4.2f;
+        if (auto first = m_titleBlock->getChildren()->count() > 0
+                ? typeinfo_cast<CCNode*>(m_titleBlock->getChildren()->objectAtIndex(0)) : nullptr) {
+            plateW = first->getScaledContentSize().width + 90 * k;
+        }
+        float plateH = TITLE_SIZE * k + 18 * k;
+        m_titlePlate->setContentSize({std::min(plateW, W - 36 * k), plateH});
+        m_titlePlate->setPosition({W / 2, H - TOP_MARGIN * k - TITLE_SIZE * k / 2});
+    }
 }
 
 void PauseMenu::takeModButtons() {

@@ -34,9 +34,12 @@ protected:
 
     std::function<void()> m_action;
     RoundedBox* m_hoverBg = nullptr;
+    cocos2d::CCNode* m_icon = nullptr;
+    float m_iconBaseScale = 1.f;
     cocos2d::CCNode* m_tooltip = nullptr;
     Tweened<float> m_hoverAlpha {0.f};
     Tweened<float> m_flash {0.f};
+    Tweened<float> m_iconScale {1.f};
     bool m_hovered = false;
     bool m_pressed = false;
     bool m_enabled = true;

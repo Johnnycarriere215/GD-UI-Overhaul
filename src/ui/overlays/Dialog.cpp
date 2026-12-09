@@ -279,8 +279,9 @@ void Dialog::build(Content content) {
     float height = -y;
     // Short screens (phones, big UI scale): the whole dialog shrinks to fit.
     m_fit = std::min(1.f, (win.height - 24 * k) / height);
-    auto card = RoundedBox::create({m_width, height}, CORNER * k, BACKGROUND);
-    card->setShadow(14 * k, {0, 0, 0, 51});
+    // The same bevelled glass plate as the pause screen's frame.
+    auto card = RoundedBox::plate({m_width, height}, k, 16);
+    card->setShadow(18 * k, {0, 0, 0, 120});
     card->setAnchorPoint({0.5f, 1});
     column->addChild(card, -1);
 

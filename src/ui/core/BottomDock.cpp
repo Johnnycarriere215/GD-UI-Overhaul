@@ -15,7 +15,6 @@ namespace {
     constexpr float DOCK_HEIGHT = 66.f;
     constexpr float DOCK_MARGIN = 12.f;
     constexpr float CORNER = 18.f;
-    constexpr ccColor4B DOCK_BG {15, 18, 32, 238};
 
     void fitInto(CCNode* node, float box) {
         auto size = node->getContentSize();
@@ -69,25 +68,42 @@ public:
             m_hovered = on;
             if (on) sfx::hover(sfx::sound::DEFAULT_HOVER);
             m_hoverAlpha.to(on ? 1.f : 0.f, 160, on ? Easing::OutQuint : Easing::None);
+            m_iconScale.to(on ? 1.14f : 1.f, 260, on ? Easing::OutQuint : Easing::Out);
         }
         m_hoverAlpha.update(dt);
         m_flash.update(dt);
-        m_hover->setOpacity(static_cast<GLubyte>(std::clamp(std::max(m_hoverAlpha.get(), m_flash.get()), 0.f, 1.f) * 255));
-        if (m_icon) {
+        m_iconScale.update(dt);
+        m_press.update(dt);
+
+        float glow = std::clamp(std::max(m_hoverAlpha.get(), m_flash.get()), 0.f, 1.f);
+        m_hover->setOpacity(static_cast<GLubyte>(glow * 255));
+        // A neon rule lights up under the slot the pointer is on. It's drawn in
+        // the fill colour rather than the node opacity, which the dock fades.
+        if (m_underline) m_underline->setFillColor(theme::withAlpha(theme::NEON_CYAN, static_cast<GLubyte>(glow * 220)));
+
+        if (m_icon && m_iconHolder) {
             float lift = m_hoverAlpha.get() * 1.5f * m_k;
-            m_icon->setPosition({m_width / 2, m_height * 0.62f + lift});
+            m_iconHolder->setPosition({m_width / 2, m_height * 0.62f + lift});
+            m_iconHolder->setScale(m_iconScale.get() * (1.f - 0.06f * m_press.get()));
         }
     }
 
     bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
         if (!this->isVisible() || popupOnTop() || !contains(this, touch->getLocation())) return false;
         m_pressed = true;
+        m_press.to(1.f, 90, Easing::Out);
         return true;
+    }
+
+    void ccTouchCancelled(CCTouch*, CCEvent*) override {
+        m_pressed = false;
+        m_press.to(0.f, 200, Easing::OutQuint);
     }
 
     void ccTouchEnded(CCTouch* touch, CCEvent*) override {
         if (!m_pressed) return;
         m_pressed = false;
+        m_press.to(0.f, 200, Easing::OutQuint);
         if (!contains(this, touch->getLocation())) return;
         m_flash.set(1.f);
         m_flash.to(0.f, 450, Easing::OutQuint);
@@ -109,8 +125,10 @@ protected:
         m_width = std::max(70.f * k, text->getScaledContentSize().width + 20.f * k);
         this->setContentSize({m_width, m_height});
 
-        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 12 * k,
+        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 4 * k,
                                      theme::withAlpha(theme::NEON_CYAN, 42));
+        m_hover->setChamfer(8 * k);
+        m_hover->setBorder(1.f * k, theme::withAlpha(theme::NEON_CYAN, 90));
         m_hover->setPosition({m_width / 2, m_height / 2});
         m_hover->setOpacity(0);
         this->addChild(m_hover);
@@ -118,13 +136,22 @@ protected:
         if (icon) {
             fitInto(icon, 20 * k);
             icon->setAnchorPoint({0.5f, 0.5f});
-            icon->setPosition({m_width / 2, m_height * 0.62f});
-            this->addChild(icon, 1);
+            icon->setPosition({0, 0});
+            // In a holder, so hover can pop the glyph without moving the slot.
+            m_iconHolder = CCNode::create();
+            m_iconHolder->setPosition({m_width / 2, m_height * 0.62f});
+            m_iconHolder->addChild(icon);
+            this->addChild(m_iconHolder, 1);
             m_icon = icon;
         }
         text->setPosition({m_width / 2, m_height * 0.24f});
         this->addChild(text, 1);
         m_text = text;
+
+        m_underline = RoundedBox::create({m_width - 16 * k, 2.f * k}, k, theme::withAlpha(theme::NEON_CYAN, 0));
+        m_underline->setAdditive(true);
+        m_underline->setPosition({m_width / 2, m_height * 0.08f});
+        this->addChild(m_underline, 2);
 
         if (!key.empty()) {
             auto keyLabel = makeText(key, Weight::Bold, 8.f * k);
@@ -142,10 +169,14 @@ private:
     float m_height = 0;
     std::function<void()> m_action;
     CCNode* m_icon = nullptr;
+    CCNode* m_iconHolder = nullptr;
     CCLabelBMFont* m_text = nullptr;
     RoundedBox* m_hover = nullptr;
+    RoundedBox* m_underline = nullptr;
     Tweened<float> m_hoverAlpha {0.f};
     Tweened<float> m_flash {0.f};
+    Tweened<float> m_iconScale {1.f};
+    Tweened<float> m_press {0.f};
     bool m_hovered = false;
     bool m_pressed = false;
 };
@@ -167,9 +198,8 @@ bool BottomDock::init(float k) {
     m_content = CCNode::create();
     this->addChild(m_content);
 
-    m_back = RoundedBox::create({10, 10}, CORNER * k, DOCK_BG);
-    m_back->setBorder(1.f, theme::withAlpha(theme::GLASS_BORDER, 60));
-    m_back->setShadow(18 * k, {0, 0, 0, 120});
+    // The reference's dock: a bevelled glass bar with a bright cyan outline.
+    m_back = RoundedBox::plate({10, 10}, k, CORNER);
     m_back->setAnchorPoint({0, 0});
     m_content->addChild(m_back, -1);
 

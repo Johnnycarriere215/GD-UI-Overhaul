@@ -12,7 +12,15 @@ class RoundedBox : public cocos2d::CCNodeRGBA {
 public:
     static RoundedBox* create(cocos2d::CCSize size, float radius, cocos2d::ccColor4B color);
 
+    // The HUD's standard plate: deep navy glass fading downwards, every corner
+    // cut at 45 degrees (the reference's bevelled panels) and a bright cyan
+    // outline. `chamfer` is how much each corner is cut away.
+    static RoundedBox* plate(cocos2d::CCSize size, float k, float chamfer = 10.f);
+
     void setRadius(float r) { m_radius = r; m_corners = {-1, -1, -1, -1}; }
+    // Cuts each corner of the box at 45 degrees (0 keeps them square).
+    void setChamfer(float c) { m_chamfer = c; }
+    float getChamfer() const { return m_chamfer; }
     // Individual corners (negative = use the shared radius).
     void setCornerRadii(float topLeft, float topRight, float bottomLeft, float bottomRight) {
         m_corners = {topLeft, topRight, bottomLeft, bottomRight};
@@ -59,6 +67,7 @@ protected:
     static cocos2d::CCGLProgram* program();
 
     float m_radius = 0;
+    float m_chamfer = 0;
     struct { float tl, tr, bl, br; } m_corners {-1, -1, -1, -1};
     cocos2d::ccColor4B m_fill {255, 255, 255, 255};
     float m_borderWidth = 0;

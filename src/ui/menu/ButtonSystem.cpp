@@ -21,7 +21,6 @@ namespace {
     // LogoTrackingContainer.LogoFacade scale: how much room the logo takes in the flow.
     constexpr float LOGO_FACADE_SCALE = 0.74f;
 
-    constexpr ccColor4B BAR_COLOR {50, 50, 50, 255}; // OsuColour.Gray(50)
     constexpr ccColor3B BACK_COLOR {51, 58, 94};
 }
 
@@ -59,8 +58,26 @@ bool ButtonSystem::init(std::vector<ButtonDef> buttons) {
     m_barHolder->setPosition(m_center);
     this->addChild(m_barHolder, 0);
 
-    m_bar = RoundedBox::create({win.width, m_barHeight}, 0, BAR_COLOR);
+    // The reference's tab strip: deep navy glass fading to near-black, a bright
+    // cyan line along the top edge, thin gold rules above and below it and a
+    // soft cyan glow where the bar meets the menu.
+    m_bar = RoundedBox::create({win.width, m_barHeight}, 0, theme::withAlpha(theme::PLATE_TOP, 232));
+    m_bar->setVerticalGradient(theme::withAlpha(theme::PLATE_TOP, 236), theme::withAlpha(theme::PLATE_BOTTOM, 244));
     m_barHolder->addChild(m_bar);
+    auto rule = RoundedBox::create({win.width, 1.6f * k}, 0, theme::withAlpha(theme::NEON_CYAN, 150));
+    rule->setAdditive(true);
+    rule->setPosition({win.width / 2, m_barHeight});
+    m_bar->addChild(rule);
+    for (float y : {m_barHeight - 3.5f * k, 1.f * k}) {
+        auto gold = RoundedBox::create({win.width, 1.4f * k}, 0, theme::withAlpha(theme::GOLD, 110));
+        gold->setAdditive(true);
+        gold->setPosition({win.width / 2, y});
+        m_bar->addChild(gold);
+    }
+    auto glow = RoundedBox::create({win.width, 0.6f * k}, 0, theme::withAlpha(theme::NEON_CYAN, 60));
+    glow->setAdditive(true);
+    glow->setPosition({win.width / 2, 0});
+    m_bar->addChild(glow);
 
     // "back", nearest the logo on the left, in every submenu.
     ButtonDef back {"back", icon::CIRCLE_CHEVRON_LEFT, BACK_COLOR, [this] { this->setState(State::TopLevel); }, false};

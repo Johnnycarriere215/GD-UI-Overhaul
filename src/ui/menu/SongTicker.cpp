@@ -5,6 +5,7 @@
 #include "../core/Theme.hpp"
 
 #include <Geode/Geode.hpp>
+#include <algorithm>
 
 using namespace geode::prelude;
 
@@ -30,6 +31,19 @@ bool SongTicker::init(float k) {
     m_k = k;
     this->setCascadeOpacityEnabled(true);
     this->setAnchorPoint({1, 1});
+
+    // A glass plate under the text, so the song stays readable over whatever
+    // thumbnail the menu is showing. Sized to the text when it changes.
+    m_plate = RoundedBox::create({10, 10}, 10 * k, theme::withAlpha(theme::GLASS_DEEP, 200));
+    m_plate->setBorder(1.f, theme::withAlpha(theme::GLASS_BORDER, 55));
+    m_plate->setShadow(8 * k, {0, 0, 0, 110});
+    m_plate->setAnchorPoint({1, 1});
+    this->addChild(m_plate, -1);
+
+    // Old-song/artist/new-song ticker style: a neon bar marks the card's edge.
+    m_accent = RoundedBox::create({2.f * k, 10}, 1.f * k, theme::withAlpha(theme::NEON_CYAN, 230));
+    m_accent->setAnchorPoint({1, 0.5f});
+    this->addChild(m_accent, 0);
 
     // Right-aligned stack: title, artist, then which level it's from.
     m_title = makeText("", Weight::Regular, 24 * k);
@@ -62,9 +76,24 @@ void SongTicker::show(MusicPlayer::Track const* track) {
 
     float spacing = 3 * m_k;
     float y = 0;
+    float widest = 0;
     for (auto label : {m_title, m_artist, m_level}) {
         label->setPosition({0, y});
+        widest = std::max(widest, label->getScaledContentSize().width);
         y -= label->getScaledContentSize().height + spacing;
+    }
+    float textHeight = -y - spacing;
+
+    // The plate sits behind the block with padding on every side; the accent
+    // bar runs the full height of the text at the plate's inner right edge.
+    float pad = 12 * m_k;
+    if (m_plate) {
+        m_plate->setContentSize({widest + pad * 2, textHeight + pad * 1.4f});
+        m_plate->setPosition({pad, pad});
+    }
+    if (m_accent) {
+        m_accent->setContentSize({2.f * m_k, textHeight});
+        m_accent->setPosition({pad, -textHeight / 2});
     }
     m_timeMs = 0;
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../audio/MusicPlayer.hpp"
+#include "../core/RoundedBox.hpp"
 
 #include <Geode/cocos/include/cocos2d.h>
 
@@ -19,6 +20,8 @@ protected:
     bool init(float k);
 
     float m_k = 1;
+    RoundedBox* m_plate = nullptr;
+    RoundedBox* m_accent = nullptr;
     cocos2d::CCLabelBMFont* m_title = nullptr;
     cocos2d::CCLabelBMFont* m_artist = nullptr;
     cocos2d::CCLabelBMFont* m_level = nullptr;

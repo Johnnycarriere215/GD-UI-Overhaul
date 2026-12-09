@@ -99,6 +99,8 @@ bool ToolbarButton::init(CCNode* icon, std::string const& tooltip, float height,
         icon->setAnchorPoint({0.5f, 0.5f});
         icon->setPosition(size / 2);
         this->addChild(icon, 1);
+        m_icon = icon;
+        m_iconBaseScale = icon->getScale();
     }
 
     // Tooltip hangs below the toolbar.
@@ -149,9 +151,16 @@ void ToolbarButton::update(float dt) {
         m_hovered = hovered;
         if (hovered) sfx::hover(sfx::sound::DEFAULT_HOVER);
         m_hoverAlpha.to(hovered ? 1.f : 0.f, 200, hovered ? Easing::OutQuint : Easing::None);
+        m_iconScale.to(hovered ? 1.12f : 1.f, 220, hovered ? Easing::OutQuint : Easing::Out);
     }
     m_hoverAlpha.update(dt);
     m_flash.update(dt);
+    m_iconScale.update(dt);
+
+    // The glyph lifts a little under the pointer.
+    if (m_icon) {
+        m_icon->setScale(m_iconBaseScale * m_iconScale.get());
+    }
 
     // Hover background, plus a brief white flash on click.
     auto hover = theme::withAlpha(theme::NEON_CYAN, 46);
@@ -163,7 +172,12 @@ void ToolbarButton::update(float dt) {
         static_cast<GLubyte>(hover.a + (100 - hover.a) * flash),
     });
     m_hoverBg->setOpacity(toByte(std::max(m_hoverAlpha.get(), flash)));
-    if (m_tooltip) setOpacityDeep(m_tooltip, toByte(m_hoverAlpha.get()));
+    if (m_tooltip) {
+        float a = m_hoverAlpha.get();
+        setOpacityDeep(m_tooltip, toByte(a));
+        // Grows into place as it fades, instead of just appearing.
+        m_tooltip->setScale(0.94f + 0.06f * a);
+    }
 }
 
 bool ToolbarButton::ccTouchBegan(CCTouch* touch, CCEvent*) {
@@ -216,10 +230,15 @@ bool Toolbar::init() {
     bg->setContentSize({win.width, m_height});
     m_content->addChild(bg, 0);
 
-    // Neon rule along the bottom edge of the glass.
+    // Neon rule along the bottom edge of the glass, with a thin gold line
+    // just above it (the reference's tab bar trim).
     auto rule = CCLayerColor::create(theme::withAlpha(theme::NEON_CYAN, 160));
     rule->setContentSize({win.width, 1.f});
     m_content->addChild(rule, 1);
+    auto goldRule = CCLayerColor::create(theme::withAlpha(theme::GOLD, 70));
+    goldRule->setContentSize({win.width, 1.f});
+    goldRule->setPosition({0, 3.f});
+    m_content->addChild(goldRule, 1);
 
     // Currency pills, left of the search bar.
     m_stats = CCNode::create();

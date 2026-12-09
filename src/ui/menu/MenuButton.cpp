@@ -47,6 +47,10 @@ bool MenuButton::init(
     m_callback = std::move(callback);
 
     m_bg = RoundedBox::create({0, style.height}, 0, {color.r, color.g, color.b, 255});
+    // The reference's tabs: a bevelled plate, lit from the top, with a thin
+    // cyan outline that reads against the menu behind it.
+    m_bg->setChamfer(style.height * 0.15f);
+    m_bg->setBorder(1.4f, theme::withAlpha(theme::NEON_CYAN, 80));
     m_bg->setShadow(style.height * 0.08f, {0, 0, 0, 51});
     m_bg->setSkewX(CC_RADIANS_TO_DEGREES(std::atan(style.wedge / style.height)));
     this->addChild(m_bg);
@@ -195,6 +199,7 @@ void MenuButton::update(float dt) {
     m_width.update(dt);
     m_alpha.update(dt);
     m_hoverFlash.update(dt);
+    m_press.update(dt);
     m_iconScaleX.update(dt);
     m_iconScaleY.update(dt);
     m_iconRotation.update(dt);
@@ -210,12 +215,17 @@ void MenuButton::update(float dt) {
     m_bg->setContentSize({width, m_style.height});
     // Hover layer: blend the fill towards white (osu uses an additive white box).
     float f = std::clamp(m_hoverFlash.get(), 0.f, 1.f);
-    m_bg->setFillColor({
-        static_cast<GLubyte>(m_color.r + (255 - m_color.r) * f),
-        static_cast<GLubyte>(m_color.g + (255 - m_color.g) * f),
-        static_cast<GLubyte>(m_color.b + (255 - m_color.b) * f),
-        255,
+    // Under the pointer the button's own colour bleeds out as a soft neon glow.
+    m_bg->setShadow(m_style.height * (0.08f + 0.3f * f), {
+        static_cast<GLubyte>(m_color.r * f),
+        static_cast<GLubyte>(m_color.g * f),
+        static_cast<GLubyte>(m_color.b * f),
+        static_cast<GLubyte>(51 + 89 * f),
     });
+    ccColor4B base {m_color.r, m_color.g, m_color.b, 255};
+    auto top = theme::lerp(base, {255, 255, 255, 255}, 0.16f + 0.4f * f);
+    auto bottom = theme::lerp(base, {0, 0, 0, 255}, 0.34f);
+    m_bg->setVerticalGradient(top, bottom);
     m_bg->setOpacity(toByte(alpha));
 
     // Content fades in only once the background is mostly open.
@@ -227,19 +237,28 @@ void MenuButton::update(float dt) {
     m_iconHolder->setScaleY(m_iconScaleY);
     m_iconHolder->setRotation(m_iconRotation);
     m_iconHolder->setPositionY(m_style.height * 0.12f + m_iconY.get());
+    // Pressing the button pulls the whole face in a touch.
+    m_content->setScale(1.f - 0.035f * std::clamp(m_press.get(), 0.f, 1.f));
 }
 
 bool MenuButton::ccTouchBegan(CCTouch* touch, CCEvent*) {
     if (!acceptsInput() || !containsWorldPoint(touch->getLocation())) return false;
     m_pressed = true;
+    m_press.to(1.f, 90, Easing::Out);
     return true;
 }
 
 void MenuButton::ccTouchEnded(CCTouch* touch, CCEvent*) {
     if (!m_pressed) return;
     m_pressed = false;
+    m_press.to(0.f, 220, Easing::OutQuint);
     if (!acceptsInput() || !containsWorldPoint(touch->getLocation())) return;
     trigger();
+}
+
+void MenuButton::ccTouchCancelled(CCTouch*, CCEvent*) {
+    m_pressed = false;
+    m_press.to(0.f, 220, Easing::OutQuint);
 }
 
 void MenuButton::trigger() {

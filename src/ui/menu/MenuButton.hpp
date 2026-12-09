@@ -50,6 +50,7 @@ public:
 
     bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent*) override;
     void ccTouchEnded(cocos2d::CCTouch* touch, cocos2d::CCEvent*) override;
+    void ccTouchCancelled(cocos2d::CCTouch* touch, cocos2d::CCEvent*) override;
 
 protected:
     bool init(std::string const& label, std::string const& icon, cocos2d::ccColor3B color,
@@ -82,6 +83,7 @@ protected:
     Tweened<float> m_width {0.f};
     Tweened<float> m_alpha {0.f};
     Tweened<float> m_hoverFlash {0.f};
+    Tweened<float> m_press {0.f};
     Tweened<float> m_iconScaleX {1.f};
     Tweened<float> m_iconScaleY {1.f};
     Tweened<float> m_iconRotation {0.f};

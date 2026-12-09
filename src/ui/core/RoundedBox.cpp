@@ -1,5 +1,7 @@
 #include "RoundedBox.hpp"
 
+#include "Theme.hpp"
+
 using namespace cocos2d;
 
 namespace lazer {
@@ -24,6 +26,7 @@ precision highp float;
 varying vec2 v_pos;
 uniform vec2 u_size;
 uniform vec4 u_radius; // top-right, bottom-right, top-left, bottom-left
+uniform float u_chamfer; // 45-degree corner cut, applied when above zero
 uniform float u_pxPerUnit;
 uniform vec4 u_fill;
 uniform float u_border;
@@ -44,9 +47,21 @@ float sdRoundBox(vec2 p, vec2 halfSize, vec4 radii) {
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
+// A box with each corner cut off at 45 degrees: the HUD's bevelled plates.
+float sdChamferBox(vec2 p, vec2 halfSize, float c) {
+    c = min(c, min(halfSize.x, halfSize.y));
+    vec2 a = abs(p);
+    // Inset square and the rotated square that clips its corners.
+    float box = max(a.x - (halfSize.x - c), a.y - (halfSize.y - c));
+    float diamond = (a.x + a.y - (halfSize.x + halfSize.y - 2.0 * c)) * 0.70710678;
+    return max(box, diamond);
+}
+
 void main() {
     vec2 halfSize = u_size * 0.5;
-    float d = sdRoundBox(v_pos - halfSize, halfSize, u_radius);
+    float d = u_chamfer > 0.0
+        ? sdChamferBox(v_pos - halfSize, halfSize, u_chamfer)
+        : sdRoundBox(v_pos - halfSize, halfSize, u_radius);
 
     // 1px-wide anti-aliasing band, in screen pixels.
     float fill = clamp(0.5 - d * u_pxPerUnit, 0.0, 1.0);
@@ -89,7 +104,7 @@ void main() {
 
     struct Uniforms {
         GLuint program = 0;
-        GLint size, radius, pxPerUnit, fill, border, borderColor, shadow, shadowColor, useTex, uv, shift, fill2, grad;
+        GLint size, radius, chamfer, pxPerUnit, fill, border, borderColor, shadow, shadowColor, useTex, uv, shift, fill2, grad;
     } g_uniforms;
 
     // Looked up lazily so a re-linked program (e.g. after a GL context reset) is picked up.
@@ -99,6 +114,7 @@ void main() {
             id,
             glGetUniformLocation(id, "u_size"),
             glGetUniformLocation(id, "u_radius"),
+            glGetUniformLocation(id, "u_chamfer"),
             glGetUniformLocation(id, "u_pxPerUnit"),
             glGetUniformLocation(id, "u_fill"),
             glGetUniformLocation(id, "u_border"),
@@ -159,6 +175,15 @@ bool RoundedBox::init(CCSize size, float radius, ccColor4B color) {
     return true;
 }
 
+RoundedBox* RoundedBox::plate(CCSize size, float k, float chamfer) {
+    auto box = RoundedBox::create(size, 0, theme::withAlpha(theme::PLATE_TOP, 238));
+    box->setChamfer(chamfer * k);
+    box->setVerticalGradient(theme::withAlpha(theme::PLATE_TOP, 240), theme::withAlpha(theme::PLATE_BOTTOM, 246));
+    box->setBorder(1.6f * k, theme::PLATE_EDGE);
+    box->setShadow(14 * k, {0, 0, 0, 120});
+    return box;
+}
+
 void RoundedBox::setTexture(CCTexture2D* texture) {
     if (texture) texture->retain();
     CC_SAFE_RELEASE(m_texture);
@@ -194,6 +219,7 @@ void RoundedBox::draw() {
 
     glUniform2f(g_uniforms.size, size.width, size.height);
     glUniform4f(g_uniforms.radius, corner(m_corners.tr), corner(m_corners.br), corner(m_corners.tl), corner(m_corners.bl));
+    glUniform1f(g_uniforms.chamfer, std::max(0.f, m_chamfer));
     glUniform1f(g_uniforms.pxPerUnit, pxPerUnit);
     uniformColor(g_uniforms.fill, m_fill, alpha, tint);
     glUniform1f(g_uniforms.border, m_borderWidth);

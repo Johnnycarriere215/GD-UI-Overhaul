@@ -14,11 +14,12 @@ namespace {
         return {c.r / 255.f, c.g / 255.f, c.b / 255.f, c.a / 255.f};
     }
 
-    // Sky at the horizon, fading to space at the top.
-    constexpr ccColor4B HORIZON_SKY {38, 12, 62, 255};
-    constexpr ccColor4B TOP_SKY {4, 5, 14, 255};
-    constexpr ccColor4B GROUND_LOW {4, 3, 10, 255};
-    constexpr ccColor4B GROUND_HIGH {18, 8, 32, 255};
+    // Sky at the horizon, fading to space at the top. Deep teal-navy, like the
+    // reference HUD's glowing room rather than a sunset.
+    constexpr ccColor4B HORIZON_SKY {13, 46, 64, 255};
+    constexpr ccColor4B TOP_SKY {3, 6, 13, 255};
+    constexpr ccColor4B GROUND_LOW {3, 8, 15, 255};
+    constexpr ccColor4B GROUND_HIGH {9, 27, 39, 255};
 
     void quad(CCDrawNode* draw, CCPoint a, CCPoint b, CCPoint c, CCPoint d, ccColor4B color) {
         CCPoint points[4] {a, b, c, d};
@@ -109,44 +110,33 @@ void SynthwaveBackdrop::drawStatic() {
         m_static->drawDot(star.pos, star.radius, f({210, 225, 255, star.alpha}));
     }
 
-    // The sun: a magenta disc with retro slits, sitting on the horizon.
-    float cx = win.width * 0.72f;
-    float cy = horizon + win.height * 0.015f;
-    float r = win.height * 0.155f;
-    for (int ring = 3; ring >= 1; ring--) {
-        float rr = r * (1.f + ring * 0.18f);
-        m_static->drawDot({cx, cy}, rr, f({255, 63, 164, static_cast<GLubyte>(10 + (3 - ring) * 6)}));
-    }
-    constexpr int SEGMENTS = 64;
-    CCPoint circle[SEGMENTS];
-    for (int i = 0; i < SEGMENTS; i++) {
-        float a = 2.f * 3.14159265f * i / SEGMENTS;
-        circle[i] = CCPoint(cx + std::cos(a) * r, cy + std::sin(a) * r);
-    }
-    m_static->drawPolygon(circle, SEGMENTS, f({255, 63, 164, 235}), 0, f({255, 63, 164, 235}));
-    // Slits widen towards the bottom of the disc (the classic retro sun).
-    for (int i = 0; i < 6; i++) {
-        float y = cy - r * 0.62f + i * r * 0.22f;
-        float h = r * (0.025f + i * 0.012f);
-        float half = r * std::sqrt(std::max(0.f, 1.f - std::pow((cy - y) / r, 2.f)));
-        ccColor4B sky = theme::lerp(GROUND_HIGH, GROUND_LOW, (y / std::max(1.f, horizon)));
-        quad(m_static, {cx - half, y}, {cx + half, y}, {cx + half, y + h}, {cx - half, y + h}, sky);
+    // The horizon bloom: a wide, soft cyan glow instead of the retro sun, so
+    // the HUD reads like the reference's lit floor.
+    float cx = win.width * 0.5f;
+    float cy = horizon;
+    float r = win.height * 0.30f;
+    for (int ring = 6; ring >= 1; ring--) {
+        float rr = r * (0.35f + ring * 0.12f);
+        m_static->drawDot({cx, cy}, rr,
+                          f(theme::withAlpha(theme::NEON_CYAN, static_cast<GLubyte>(7 + (6 - ring) * 3))));
     }
 
-    // Horizon glow.
+    // Horizon glow: a bright cyan line with a magenta undertone above it.
     for (int i = 0; i < 5; i++) {
         float y = horizon + i * 1.8f;
         m_static->drawSegment({0, y}, {win.width, y}, 1.6f,
-                              f({255, 63, 164, static_cast<GLubyte>(70 - i * 12)}));
+                              f(theme::withAlpha(theme::NEON_CYAN, static_cast<GLubyte>(80 - i * 13))));
     }
+    m_static->drawSegment({0, horizon - 1.f}, {win.width, horizon - 1.f}, 1.f,
+                          f(theme::withAlpha(theme::NEON_MAGENTA, 55)));
 
     // Low-poly pyramids standing on the horizon on the right.
     pyramid(m_static, win.width * 0.80f, horizon, win.width * 0.085f, win.height * 0.19f,
-            theme::withAlpha(theme::NEON_CYAN, 120));
+            theme::withAlpha(theme::NEON_CYAN, 140));
     pyramid(m_static, win.width * 0.91f, horizon, win.width * 0.11f, win.height * 0.27f,
-            theme::withAlpha(theme::NEON_MAGENTA, 110));
+            theme::withAlpha(theme::NEON_VIOLET, 110));
     pyramid(m_static, win.width * 0.68f, horizon, win.width * 0.055f, win.height * 0.10f,
-            theme::withAlpha(theme::NEON_VIOLET, 120));
+            theme::withAlpha(theme::NEON_CYAN, 100));
 }
 
 void SynthwaveBackdrop::drawGrid() {
@@ -159,7 +149,7 @@ void SynthwaveBackdrop::drawGrid() {
     for (int i = -14; i <= 14; i++) {
         float bottomX = cx + i * (win.width * 0.105f);
         float topX = cx + i * (win.width * 0.006f);
-        m_grid->drawSegment({topX, horizon}, {bottomX, 0}, 0.7f, f(theme::withAlpha(theme::NEON_CYAN, 46)));
+        m_grid->drawSegment({topX, horizon}, {bottomX, 0}, 0.8f, f(theme::withAlpha(theme::NEON_CYAN, 64)));
     }
 
     // Horizontal lines travelling towards the viewer.

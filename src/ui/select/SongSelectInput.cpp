@@ -106,8 +106,11 @@ void SongSelect::update(float dt) {
             if (hovered) sfx::hover(sfx::sound::BUTTON_HOVER);
         }
         b.hover.update(dt);
-        auto base = b.selected ? theme::COLOUR3 : b.color;
+        // The picked chip turns cyan, like the reference's active tab.
+        auto base = b.selected ? theme::lerp(b.color, theme::NEON_CYAN, 0.55f) : b.color;
         b.bg->setFillColor(theme::lerp(base, {255, 255, 255, 255}, b.hover.get() * 0.15f));
+        b.bg->setBorder(1.f * m_k, theme::withAlpha(theme::NEON_CYAN,
+            static_cast<GLubyte>(60 + 140 * std::max(b.selected ? 1.f : 0.f, b.hover.get()))));
     };
     for (auto& b : m_tabs) updateButton(b);
     for (auto& b : m_buttons) updateButton(b);
@@ -286,14 +289,18 @@ bool SongSelect::scrollWheel(float y, float) {
     // A popup over song select (GD's, or another mod's, like Jukebox's song
     // list) scrolls its own list: the carousel under it stays put.
     if (m_starting || Dialog::isOpen() || g_overlayOpen || popupOnTop()) return false;
-    // Left side: the level details; right side: the carousel.
-    if (geode::cocos::getMousePos().x < m_rightW + 10 * m_k) {
-        return m_details && m_details->scrollWheel(y, 0);
-    }
-    // Positive = down; one notch moves about one and a half panels.
+    // Choosing a level: the wheel always moves a list here, never the music.
+    // Over the preview card it scrolls the details (when there's more of them
+    // than fits); anywhere else it scrolls the level list, even where there's
+    // no list left to move, so a spin can't turn the volume down instead.
     volume::markWheelHandled();
+    auto mouse = geode::cocos::getMousePos();
+    if (m_details && m_details->containsWorldPoint(mouse) && m_details->maxScroll() > 0) {
+        return m_details->scrollWheel(y, 0);
+    }
+    // Positive = down; one notch moves one row, so picking a level is precise.
     float notches = std::clamp(y / 12.f, -3.f, 3.f);
-    m_scrollTarget += notches * (m_panelH + m_spacing) * 1.5f;
+    m_scrollTarget += notches * (m_panelH + m_spacing);
     return true;
 }
 

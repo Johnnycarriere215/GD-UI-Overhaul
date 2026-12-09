@@ -284,10 +284,9 @@ void SongSelect::registerWithTouchDispatcher() {
 void SongSelect::buildFilter() {
     float k = m_k;
     float left = 22 * k;
-    auto box = RoundedBox::create({m_rightW - 44 * k, FILTER_HEIGHT * k + 20 * k}, CORNER * k, theme::GLASS);
+    auto box = RoundedBox::plate({m_rightW - 44 * k, FILTER_HEIGHT * k + 20 * k}, k, 14);
     box->setAnchorPoint({0, 0});
     box->setPosition({left - 10 * k, m_win.height - FILTER_HEIGHT * k});
-    box->setBorder(1.f, theme::GLASS_BORDER);
     this->addChild(box, 3);
     auto caption = makeText(onlineMode() ? "COMMUNITY SEARCH" : "LEVEL SELECT", Weight::SemiBold, 9.5f * k);
     caption->setColor(theme::rgb(theme::NEON_CYAN));
@@ -305,6 +304,7 @@ void SongSelect::buildFilter() {
     float searchY = m_win.height - 30 * k;
     float searchW = m_rightW - 84 * k;
     auto field = RoundedBox::create({searchW, 36 * k}, 18 * k, {255, 255, 255, 20});
+    field->setBorder(1.f * k, theme::withAlpha(theme::NEON_CYAN, 70));
     field->setAnchorPoint({0, 0.5f});
     field->setPosition({left + 30 * k, searchY});
     this->addChild(field, 4);
@@ -527,6 +527,10 @@ void SongSelect::buildFooter() {
     auto rule = CCLayerColor::create(theme::withAlpha(theme::NEON_CYAN, 90), m_win.width, 1.f);
     rule->setPosition({0, m_footerH - 1.f});
     this->addChild(rule, 5);
+    // Gold hairline under it, like the reference's footer trim.
+    auto goldRule = CCLayerColor::create(theme::withAlpha(theme::GOLD, 55), m_win.width, 1.f);
+    goldRule->setPosition({0, m_footerH - 4.f * k});
+    this->addChild(goldRule, 5);
 
     float h = m_footerH - 10 * k;
     float y = m_footerH / 2;
@@ -559,8 +563,11 @@ void SongSelect::buildFooter() {
         deleteIdx = m_buttons.size() - 1;
     }
 
-    auto& play = addButton(m_buttons, this, icon::PLAY, "PLAY  [ENTER]", {0, y}, h, {30, 190, 120, 255}, [this] { this->start(); }, skewDegrees());
+    auto& play = addButton(m_buttons, this, icon::PLAY, "PLAY  [ENTER]", {0, y}, h, theme::ACTION_GREEN,
+                           [this] { this->start(); }, skewDegrees());
     play.node->setPositionX(m_win.width - play.node->getContentSize().width + 12 * k);
+    // The reference's PLAY is the one glowing button in the row.
+    play.bg->setShadow(9 * k, theme::withAlpha(theme::NEON_GREEN, 90));
 
     // On a 4:3 window or a phone at 150% the helpers can reach the Play button.
     // Drop the least essential ones (delete, then commands, then browse) until
@@ -599,7 +606,10 @@ SongSelect::Button& SongSelect::addButton(std::vector<Button>& list, CCNode* par
     float w = std::max(contentW + pad * 2, height * 2.2f);
     node->setContentSize({w, height});
 
-    auto bg = RoundedBox::create({w, height}, std::min(8 * k, height / 2), color);
+    // Pill-shaped, like the reference's chips and footer buttons, with a thin
+    // cyan outline so they read against the backdrop.
+    auto bg = RoundedBox::create({w, height}, std::min(10 * k, height / 2), color);
+    bg->setBorder(1.f * k, theme::withAlpha(theme::NEON_CYAN, 65));
     bg->setAnchorPoint({0, 0});
     if (skew != 0) bg->setSkewX(skew);
     node->addChild(bg);

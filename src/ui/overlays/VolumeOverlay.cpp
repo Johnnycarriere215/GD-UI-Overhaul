@@ -436,6 +436,17 @@ namespace {
     bool inEditor() {
         return LevelEditorLayer::get() != nullptr;
     }
+
+    // The level select on screen, if that's the screen we're on: there the
+    // wheel always moves a list instead of the volume.
+    SongSelect* levelSelect() {
+        auto scene = CCDirector::sharedDirector()->getRunningScene();
+        if (!scene || typeinfo_cast<CCTransitionScene*>(scene)) return nullptr;
+        for (auto child : CCArrayExt<CCNode*>(scene->getChildren())) {
+            if (auto select = typeinfo_cast<SongSelect*>(child)) return select;
+        }
+        return nullptr;
+    }
 }
 
 } // namespace lazer::volume
@@ -469,7 +480,11 @@ class $modify(LazerVolumeWheel, CCMouseDispatcher) {
         bool ours = sceneIsOurs() && !lazer::popupOnTop();
         bool result = CCMouseDispatcher::dispatchScrollMSG(y, x);
         if (ours && !g_wheelHandled) {
-            if (auto o = overlay()) o->wheel(notches);
+            // Choosing a level: a wheel nothing else took scrolls the level
+            // list, even when another delegate (GD's song widget) got it
+            // first. The volume stays on Alt here.
+            if (auto select = levelSelect()) select->scrollWheel(y, x);
+            else if (auto o = overlay()) o->wheel(notches);
         }
         return result;
     }

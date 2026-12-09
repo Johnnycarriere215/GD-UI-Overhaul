@@ -48,6 +48,21 @@ namespace theme {
     inline cocos2d::ccColor4B NEON_MAGENTA {255, 63, 164, 255};
     inline cocos2d::ccColor4B NEON_VIOLET {124, 58, 237, 255};
     inline cocos2d::ccColor4B NEON_GREEN {57, 255, 154, 255};
+
+    // The HUD's plates (RoundedBox::plate): deep navy glass, brighter at the
+    // top, bevelled corners and a bright cyan outline, with gold for headings,
+    // tab trim and the level name.
+    inline cocos2d::ccColor4B PLATE_TOP {19, 37, 59, 240};
+    inline cocos2d::ccColor4B PLATE_BOTTOM {8, 16, 30, 246};
+    inline cocos2d::ccColor4B PLATE_EDGE {96, 226, 255, 210};
+    inline cocos2d::ccColor4B GOLD {255, 201, 71, 255};
+    inline cocos2d::ccColor4B GOLD_DEEP {196, 132, 24, 255};
+    // The big action buttons: resume green, restart gold, practice cyan, quit red.
+    inline cocos2d::ccColor4B ACTION_GREEN {56, 194, 108, 255};
+    inline cocos2d::ccColor4B ACTION_GOLD {226, 165, 42, 255};
+    inline cocos2d::ccColor4B ACTION_BLUE {48, 176, 232, 255};
+    inline cocos2d::ccColor4B ACTION_RED {214, 63, 68, 255};
+    inline cocos2d::ccColor4B ACTION_VIOLET {139, 92, 246, 255};
     constexpr cocos2d::ccColor3B TEXT {234, 242, 255};
     constexpr cocos2d::ccColor3B MUTED {138, 148, 184};
     inline cocos2d::ccColor4B GRID {34, 231, 245, 64};
@@ -129,6 +144,8 @@ namespace theme {
         GLASS_DEEP = {9, 11, 22, 240};
         NEON_VIOLET = {124, 58, 237, 255};
         NEON_GREEN = {57, 255, 154, 255};
+        PLATE_TOP = {19, 37, 59, 240};
+        PLATE_BOTTOM = {8, 16, 30, 246};
 
         cocos2d::ccColor4B primary;
         cocos2d::ccColor4B secondary;
@@ -161,6 +178,8 @@ namespace theme {
             GLASS_DEEP = {8, 20, 44, 242};
             NEON_VIOLET = {153, 51, 255, 255};
             NEON_GREEN = {0, 255, 102, 255};
+            PLATE_TOP = {22, 48, 86, 240};
+            PLATE_BOTTOM = {9, 22, 44, 246};
         } else {
             g_accent = Accent::Cyan;
             primary = {34, 231, 245, 255};
@@ -173,6 +192,8 @@ namespace theme {
         NEON_MAGENTA = secondary;
         GLASS_BORDER = lerp(primary, {255, 255, 255, 255}, 0.45f);
         GLASS_BORDER.a = 64;
+        PLATE_EDGE = lerp(primary, {255, 255, 255, 255}, 0.42f);
+        PLATE_EDGE.a = 210;
         GRID = withAlpha(primary, 64);
     }
 }

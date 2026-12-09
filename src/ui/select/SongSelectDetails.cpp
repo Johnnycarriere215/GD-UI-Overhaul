@@ -279,10 +279,9 @@ void SongSelect::updateWedge(bool animate) {
     // Details panel, scrollable: there's more than fits on short screens.
     float top = H - titleH - 8 * k;
     float bottom = m_footerH + 10 * k;
-    auto details = RoundedBox::create({w + 24 * k, top - bottom}, CORNER * k, theme::GLASS_DEEP);
+    auto details = RoundedBox::plate({w + 24 * k, top - bottom}, k, 16);
     details->setAnchorPoint({0, 0});
     details->setPosition({-24 * k, bottom});
-    details->setBorder(1.f, theme::GLASS_BORDER);
     m_wedge->addChild(details);
     buildDetails(top, bottom);
 }

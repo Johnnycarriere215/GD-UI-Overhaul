@@ -12,6 +12,7 @@ class Slider;
 namespace lazer {
 
 class AnimatedButtonItem;
+class RoundedBox;
 class SliderRow;
 
 // osu!'s pause overlay (Screens/Play/PauseOverlay) drawn inside GD's
@@ -56,6 +57,10 @@ protected:
     PauseLayer* m_layer = nullptr;
     std::vector<geode::Ref<cocos2d::CCNode>> m_vanillaNodes;
     float m_k = 1;
+    // The bevelled plate the whole screen sits on, and the plate behind the
+    // "PAUSED" heading (the reference's frame).
+    RoundedBox* m_frame = nullptr;
+    RoundedBox* m_titlePlate = nullptr;
     cocos2d::CCNode* m_titleBlock = nullptr;
     cocos2d::CCNode* m_barsBlock = nullptr;   // normal / practice progress (classic levels)
     cocos2d::CCNode* m_infoBlock = nullptr;

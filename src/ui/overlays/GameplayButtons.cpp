@@ -254,6 +254,8 @@ bool AnimatedButtonItem::init(CCSize size, float radius, ccColor4B colour, CCNod
 
     auto bg = RoundedBox::create(size, radius, colour);
     bg->setShadow(radius * 0.5f, {0, 0, 0, 10});
+    // A light rim, like the reference's action buttons.
+    bg->setBorder(std::max(1.f, size.height * 0.02f), {255, 255, 255, 56});
     bg->setAnchorPoint({0.5f, 0.5f});
     m_root->addChild(bg);
     if (content) m_root->addChild(content, 1);

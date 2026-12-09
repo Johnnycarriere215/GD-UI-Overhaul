@@ -353,7 +353,10 @@ void SongSelect::updateCarousel(float dt) {
             p.bg->setFillColor(theme::lerp(p.base, PANEL_HOVER, p.hover.get()));
             auto pack = packOf(e);
             auto accent = e.packHeader && pack ? pack->barColor : levels::difficultyColor(e.difficulty);
-            p.bg->setBorder(2.5f * k * p.active.get(), {accent.r, accent.g, accent.b, static_cast<GLubyte>(255 * p.active.get())});
+            // Every card keeps a thin cyan outline (the reference's cards); the
+            // selection lights it up and thickens it in its difficulty colour.
+            p.bg->setBorder(1.2f * k + 1.3f * k * p.active.get(),
+                            theme::lerp(theme::withAlpha(theme::NEON_CYAN, 55), {accent.r, accent.g, accent.b, 255}, p.active.get()));
 
             // Thumbnail, once the panel has settled in view.
             p.visibleMs += ms;
