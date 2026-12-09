@@ -1,35 +1,22 @@
-# Lazer UI
+# Synthwave UI
 
-Geometry Dash's menus, rebuilt in the style of osu!lazer: music-reactive, animated, and easier to find your way around.
+A dark-glass synthwave and cyberpunk HUD for Geometry Dash's menus and level select, forked from [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn.
 
-## <cr>Alpha version: expect crashes</c>
+## What it does
 
-This is an **early alpha for testing**. It is **prone to crashes** and bugs, and some screens are still unfinished. Back up your save (or use cloud save) before using it, and please report crashes with the crash log. If something breaks, the mod's **Enabled** setting turns everything off.
+- A procedural neon-grid skyline — horizon glow, magenta sun, low-poly pyramids — behind every menu.
+- A translucent status bar with your profile, currencies, clock, session timer, FPS, music volume and a quick level search.
+- A floating bottom dock with Icon Kit, Level Editor, Leaderboards, Community and Settings on `[1]`–`[5]`, plus a separate tray for Geode and other mods' buttons.
+- A two-column level select: a compact searchable list on the left and a large preview card on the right, with a waveform strip, stats, and a glowing Play button.
+- `Ctrl+K` command palette, `Ctrl+F` search, `W/S` navigation and `Enter` to play.
+- One shared palette across settings, level pages, profiles, leaderboards, popups, pause and results.
 
-## What changes
+## Safe to remove
 
-- **Main menu:** a pulsing logo with an audio visualiser, and a button bar with **play**, **create** and **browse** submenus in place of GD's creator hub. A toolbar holds every other menu button (including ones added by other mods).
-- **Music player:** the menu plays the songs of your downloaded levels, with that level's thumbnail as a blurred background. Shuffle, skip, seek, and block songs you don't want.
-- **Song select:** play → classic or platformer puts RobTop's levels (the Tower's, for platformers) and your saved levels in one searchable list, with details, song previews and thumbnails.
-- **Overlays** for settings (searchable, including account actions), daily chests, achievements, statistics and player profiles. GD's popups are restyled to match.
-- **Intro and outro:** a black loading screen, an animated intro as the game starts, and an outro when you quit.
-- **Sounds** on every button, with their own volume slider.
+Everything is drawn at runtime from bundled resources. No vanilla assets, sprite sheets, saves or executables are modified. GD's own layers keep running hidden underneath, other mods' buttons keep working, and gameplay is untouched. Disable the mod with one setting or delete the `.geode`; the game reverts completely.
 
-GD's own screens still do the work underneath, so progress, saving and your account behave exactly as in vanilla. Everything can be turned off in the mod's settings.
+## Requirements
 
-## Works well with
+Geometry Dash 2.2091, Geode 6.1.0, Image Plus. Windows and Android.
 
-All optional:
-- **Level Thumbnails:** thumbnails for backgrounds and level panels
-- **Separate Dual Icons:** player 2 icons on your account card and profile
-- **Better Progression:** level badge and EXP bar
-- **Globed:** a proper "multiplayer" toolbar button
-
-<cr>Not affiliated with or endorsed by ppy or osu!.</c> Animation behaviour is adapted from the MIT-licensed osu! and osu-framework source code.
-
-## Credits
-
-- UI sounds from [osu-resources](https://github.com/ppy/osu-resources) by ppy Pty Ltd, licensed under [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Converted from WAV to Ogg Vorbis. The outro plays osu!'s "see you next time" voice line from the same repository; the intro plays GD's own Dash (MDK).
-- Font: Outfit (SIL Open Font License). Icons: Font Awesome Free (solid).
-- Screenshots of RobTop's levels from the Geometry Dash Wiki (geometry-dash.fandom.com).
-- Level thumbnails from the [Level Thumbnails](https://levelthumbs.prevter.me) community.
+This is a personal fork. It never contacts or installs releases from the upstream Lazer UI repository.

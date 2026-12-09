@@ -6,6 +6,7 @@
 #include "../core/Quips.hpp"
 #include "../core/Theme.hpp"
 #include "../menu/MenuBackground.hpp"
+#include "../overlays/CommandPalette.hpp"
 #include "../overlays/Dialog.hpp"
 
 #include <algorithm>
@@ -112,10 +113,11 @@ bool SongSelect::init(levels::Kind kind, bool fromMenu) {
     this->setID("song-select"_spr);
 
     m_footerH = FOOTER_HEIGHT * k;
-    float bonus = std::max(0.f, m_win.width / m_win.height - 2.f);
-    m_rightW = std::clamp(m_win.width * 0.5f, 500 * k, (700 + bonus * 300) * k);
-    m_rightW = std::min(m_rightW, m_win.width * 0.6f);
-    m_leftW = std::min(m_win.width * 0.5f, (700 + bonus * 100) * k);
+    // Two columns: the level list on the left, the selected level's preview
+    // card on the right. m_rightW is the list width and m_leftW the preview's.
+    m_rightW = std::clamp(m_win.width * 0.36f, 420 * k, 620 * k);
+    // Leave a clear gutter so the preview card's glass edge never sits on the list.
+    m_leftW = m_win.width - m_rightW - 80 * k;
     m_panelH = PANEL_HEIGHT * k;
     m_spacing = PANEL_SPACING * k;
     m_carouselTop = m_win.height - FILTER_HEIGHT * k - 5 * k;
@@ -125,16 +127,17 @@ bool SongSelect::init(levels::Kind kind, bool fromMenu) {
     auto source = CCLayerGradient::create({34, 26, 50, 255}, {8, 8, 12, 255});
     source->setVisible(false);
     this->addChild(source, -10);
-    m_background = MenuBackground::create(source, BACKGROUND_DIM, true, true);
+    m_background = MenuBackground::create(source, BACKGROUND_DIM, true, true,
+                                          Mod::get()->getSettingValue<bool>("synthwave-background"));
     this->addChild(m_background, -5);
 
-    // osu!'s side shading: darker behind the wedges and behind the carousel.
-    auto leftShade = CCLayerGradient::create({0, 0, 0, 77}, {0, 0, 0, 0}, {1, 0});
-    leftShade->setContentSize({m_win.width * 0.6f, m_win.height});
+    // Side shading: darker behind the list, and a soft edge on the preview side.
+    auto leftShade = CCLayerGradient::create({0, 0, 0, 90}, {0, 0, 0, 0}, {1, 0});
+    leftShade->setContentSize({m_rightW + 40 * k, m_win.height});
     this->addChild(leftShade, -4);
-    auto rightShade = CCLayerGradient::create({0, 0, 0, 0}, {0, 0, 0, 128}, {1, 0});
-    rightShade->setContentSize({m_rightW, m_win.height});
-    rightShade->setPosition({m_win.width - m_rightW, 0});
+    auto rightShade = CCLayerGradient::create({0, 0, 0, 0}, {0, 0, 0, 110}, {1, 0});
+    rightShade->setContentSize({m_leftW, m_win.height});
+    rightShade->setPosition({m_rightW + 48 * k, 0});
     this->addChild(rightShade, -4);
 
     m_carousel = CCNode::create();
@@ -173,6 +176,21 @@ bool SongSelect::init(levels::Kind kind, bool fromMenu) {
     }
     buildFilter();
     buildFooter();
+    if (Mod::get()->getSettingValue<bool>("command-palette")) {
+        m_palette = CommandPalette::create({
+            {icon::PLAY, "Play the selected level", "ENTER", [this] { this->start(); }, CommandPalette::Tone::Green},
+            {icon::SHUFFLE, "Pick a random level", "RANDOM", [this] { this->selectRandom(); }},
+            {icon::CIRCLE_INFO, "Open the selected level's page", "PAGE", [this] { this->openLevelPage(); }, CommandPalette::Tone::Violet},
+            {icon::GLOBE, "Search levels online", "COMMUNITY", [this] { this->browseOnline(); }},
+            {icon::SHIRT, "Open the icon kit", "GARAGE", [] {
+                g_pendingGarage = true;
+                CCDirector::get()->replaceScene(CCTransitionFade::create(0.5f, MenuLayer::scene(false)));
+            }, CommandPalette::Tone::Magenta},
+            {icon::CHEVRON_LEFT, "Back to the main menu", "ESC", [this] { this->back(); }, CommandPalette::Tone::Magenta},
+        });
+        m_palette->setID("command-palette"_spr);
+        this->addChild(m_palette, 3000);
+    }
     if (m_search && !m_query.empty()) m_search->setString(m_query);
     if (onlineMode()) {
         // Levels played since have saved copies and progress now.
@@ -263,18 +281,28 @@ void SongSelect::registerWithTouchDispatcher() {
 
 void SongSelect::buildFilter() {
     float k = m_k;
-    float left = m_win.width - m_rightW;
-    auto box = RoundedBox::create({m_rightW + 60 * k, FILTER_HEIGHT * k + 20 * k}, CORNER * k, {0, 0, 0, 170});
+    float left = 22 * k;
+    auto box = RoundedBox::create({m_rightW - 44 * k, FILTER_HEIGHT * k + 20 * k}, CORNER * k, theme::GLASS);
     box->setAnchorPoint({0, 0});
-    box->setPosition({left, m_win.height - FILTER_HEIGHT * k});
-    box->setSkewX(skewDegrees());
+    box->setPosition({left - 10 * k, m_win.height - FILTER_HEIGHT * k});
+    box->setBorder(1.f, theme::GLASS_BORDER);
     this->addChild(box, 3);
+    auto caption = makeText(onlineMode() ? "COMMUNITY SEARCH" : "LEVEL SELECT", Weight::SemiBold, 9.5f * k);
+    caption->setColor(theme::rgb(theme::NEON_CYAN));
+    caption->setAnchorPoint({0, 1});
+    caption->setPosition({left + 2 * k, m_win.height - 3 * k});
+    this->addChild(caption, 5);
+    auto keys = makeText("[W/S] NAVIGATE   [ENTER] PLAY   [CTRL+K] COMMANDS", Weight::Regular, 8.5f * k);
+    keys->setColor(theme::MUTED);
+    keys->setAnchorPoint({1, 1});
+    keys->setPosition({left + box->getContentSize().width - 8 * k, m_win.height - 3 * k});
+    this->addChild(keys, 5);
     if (onlineMode()) return buildOnlineFilter();
 
     // Search field.
     float searchY = m_win.height - 30 * k;
-    float searchW = m_rightW - 50 * k;
-    auto field = RoundedBox::create({searchW, 36 * k}, 8 * k, {255, 255, 255, 28});
+    float searchW = m_rightW - 84 * k;
+    auto field = RoundedBox::create({searchW, 36 * k}, 18 * k, {255, 255, 255, 20});
     field->setAnchorPoint({0, 0.5f});
     field->setPosition({left + 30 * k, searchY});
     this->addChild(field, 4);
@@ -318,7 +346,7 @@ void SongSelect::buildFilter() {
     char const* names[] = {packs ? "all" : "saved", packs ? "unfinished" : "official", packs ? "completed" : "liked"};
     char const* glyphs[] = {nullptr, nullptr, packs ? icon::CHECK : icon::HEART};
     for (int i = 0; i < 3; i++) {
-        auto& tab = addButton(m_tabs, this, glyphs[i], names[i], {x, rowY}, 28 * k, TAB, [this, i] {
+        auto& tab = addButton(m_tabs, this, glyphs[i], names[i], {x, rowY}, 24 * k, TAB, [this, i] {
             m_group = static_cast<Group>(i);
             remembered().group = i;
             closeMenu();
@@ -327,7 +355,7 @@ void SongSelect::buildFilter() {
         x += tab.node->getContentSize().width + 6 * k;
     }
 
-    auto& folders = addButton(m_buttons, this, icon::FOLDER, "all folders", {x + 4 * k, rowY}, 28 * k, TAB,
+    auto& folders = addButton(m_buttons, this, icon::FOLDER, "folders", {x + 4 * k, rowY}, 24 * k, TAB,
                               [this] { this->toggleFolders(); }, 0);
     m_folderButton = m_buttons.size() - 1;
     for (auto child : CCArrayExt<CCNode*>(folders.node->getChildren())) {
@@ -335,7 +363,7 @@ void SongSelect::buildFilter() {
     }
     x += 4 * k + folders.node->getContentSize().width + 6 * k;
 
-    auto& sort = addButton(m_buttons, this, icon::SLIDERS, "sort: difficulty", {x, rowY}, 28 * k, TAB, [this] {
+    auto& sort = addButton(m_buttons, this, icon::SLIDERS, "sort", {x, rowY}, 24 * k, TAB, [this] {
         m_sort = static_cast<levels::Sort>((static_cast<int>(m_sort) + 1) % 4);
         remembered().sort = m_sort;
         applyFilter();
@@ -474,8 +502,12 @@ void SongSelect::confirmDeleteLevel() {
 
 void SongSelect::buildFooter() {
     float k = m_k;
-    auto bar = CCLayerColor::create({0, 0, 0, 150}, m_win.width, m_footerH);
+    // The bottom dock: dark glass with a neon rule, holding the level actions.
+    auto bar = CCLayerColor::create({9, 11, 22, 230}, m_win.width, m_footerH);
     this->addChild(bar, 4);
+    auto rule = CCLayerColor::create({34, 231, 245, 90}, m_win.width, 1.f);
+    rule->setPosition({0, m_footerH - 1.f});
+    this->addChild(rule, 5);
 
     float h = m_footerH - 10 * k;
     float y = m_footerH / 2;
@@ -491,12 +523,18 @@ void SongSelect::buildFooter() {
     auto& page = addButton(m_buttons, this, icon::CIRCLE_INFO, "level page", {x, y}, h, TAB, [this] { this->openLevelPage(); }, skewDegrees());
     m_pageButton = m_buttons.size() - 1;
     x += page.node->getContentSize().width + 10 * k;
+    // Touch entry point for the command palette, since phones have no Ctrl+K.
+    if (Mod::get()->getSettingValue<bool>("command-palette")) {
+        auto& commands = addButton(m_buttons, this, icon::KEYBOARD, "commands", {x, y}, h, {124, 58, 237, 255},
+                                   [this] { if (m_palette) m_palette->open(); }, skewDegrees());
+        x += commands.node->getContentSize().width + 10 * k;
+    }
     // Packs' levels (and online ones) aren't yours to delete from here.
     if (!packMode() && !onlineMode()) {
         addButton(m_buttons, this, icon::TRASH, "delete unhearted", {x, y}, h, TAB, [this] { this->confirmDeleteUnhearted(); }, skewDegrees());
     }
 
-    auto& play = addButton(m_buttons, this, icon::PLAY, "play", {0, y}, h, PURPLE, [this] { this->start(); }, skewDegrees());
+    auto& play = addButton(m_buttons, this, icon::PLAY, "PLAY  [ENTER]", {0, y}, h, {30, 190, 120, 255}, [this] { this->start(); }, skewDegrees());
     play.node->setPositionX(m_win.width - play.node->getContentSize().width + 12 * k);
 }
 

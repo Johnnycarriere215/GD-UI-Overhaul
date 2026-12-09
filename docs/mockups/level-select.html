@@ -1,0 +1,233 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Synthwave UI - level select mockup</title>
+<style>
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-Bold.ttf'); font-weight: 700; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #06070e; color: #eaf2ff; font-family: Outfit, sans-serif; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .sky { position: absolute; inset: 0; background:
+      radial-gradient(75% 55% at 70% 52%, rgba(255,63,164,.15), transparent 60%),
+      linear-gradient(180deg, #04050e 0%, #0a091c 44%, #1c0d30 58%, #07060e 100%); }
+  .stars { position: absolute; inset: 0 0 44% 0; background-image:
+      radial-gradient(1.5px 1.5px at 14% 26%, rgba(220,235,255,.7), transparent 100%),
+      radial-gradient(1px 1px at 38% 14%, rgba(220,235,255,.5), transparent 100%),
+      radial-gradient(1.5px 1.5px at 56% 36%, rgba(220,235,255,.55), transparent 100%),
+      radial-gradient(1px 1px at 81% 20%, rgba(220,235,255,.45), transparent 100%); }
+  .sun { position: absolute; left: 66%; top: 29%; width: 230px; height: 230px; border-radius: 50%;
+      background: linear-gradient(180deg, #ffd36b, #ff8a3d 30%, #ff3fa4 66%, #8b2fd6);
+      box-shadow: 0 0 80px 18px rgba(255,63,164,.22);
+      -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 13px, transparent 13px 20px);
+      mask-image: repeating-linear-gradient(180deg, #000 0 13px, transparent 13px 20px); opacity: .9; }
+  .glowline { position: absolute; left: 0; right: 0; top: 52%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,63,164,.8), rgba(34,231,245,.4), transparent);
+      box-shadow: 0 0 22px 5px rgba(255,63,164,.2); }
+  .grid { position: absolute; left: -60%; right: -60%; bottom: -6%; height: 60%;
+      transform: perspective(340px) rotateX(64deg); transform-origin: top center;
+      background-image: linear-gradient(rgba(34,231,245,.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,231,245,.22) 1px, transparent 1px);
+      background-size: 88px 88px;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 22%); opacity: .8; }
+  .pyramid { position: absolute; bottom: 47%; background: #070813; }
+  .p1 { left: 74%; width: 130px; height: 130px; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      filter: drop-shadow(0 0 12px rgba(34,231,245,.35)); }
+  .p2 { left: 86%; width: 200px; height: 200px; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      filter: drop-shadow(0 0 14px rgba(255,63,164,.35)); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 45%, transparent 40%, rgba(3,3,8,.72) 100%); }
+
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 62px; display: flex; align-items: center;
+      padding: 0 18px; gap: 12px; background: rgba(15,18,32,.9); border-bottom: 1px solid rgba(34,231,245,.3);
+      backdrop-filter: blur(12px); z-index: 10; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #22e7f5, #7c3aed 55%, #ff3fa4);
+      border: 1px solid rgba(34,231,245,.6); box-shadow: 0 0 12px rgba(34,231,245,.3); }
+  .user { display: flex; flex-direction: column; line-height: 1.05; }
+  .user b { font-size: 13px; letter-spacing: .06em; } .user span { font-size: 8px; color: #8a94b8; letter-spacing: .16em; margin-top: 3px; }
+  .pills { display: flex; gap: 6px; margin-left: 6px; }
+  .pill { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px;
+      background: rgba(22,27,46,.9); border: 1px solid rgba(129,222,255,.16); font-size: 9px; color: #c7d3f0; }
+  .pill i { font-style: normal; color: #22e7f5; }
+  .spacer { flex: 1; }
+  .clock { text-align: right; line-height: 1.05; } .clock b { color: #22e7f5; font-size: 14px; }
+  .clock span { display: block; color: #ff3fa4; font-size: 8px; letter-spacing: .1em; margin-top: 2px; }
+  .metric { font-size: 9px; color: #8a94b8; letter-spacing: .06em; }
+  .search { height: 26px; min-width: 200px; display: flex; align-items: center; gap: 8px; padding: 0 11px;
+      border-radius: 14px; background: rgba(22,27,46,.95); border: 1px solid rgba(129,222,255,.16);
+      color: #8a94b8; font-size: 9px; }
+  .search b { color: #22e7f5; }
+
+  .content { position: absolute; top: 62px; left: 0; right: 0; bottom: 66px; display: flex; padding: 12px 18px 0 18px; gap: 26px; }
+  .listpane { width: 500px; flex: none; display: flex; flex-direction: column; }
+  .caption { color: #22e7f5; font-size: 10px; letter-spacing: .22em; font-weight: 600; margin: 2px 0 7px 4px; display: flex; justify-content: space-between; }
+  .caption span { color: #8a94b8; letter-spacing: .08em; font-weight: 400; font-size: 8px; }
+  .filter { background: rgba(15,18,32,.88); border: 1px solid rgba(129,222,255,.18); border-radius: 14px; padding: 10px 10px 9px; box-shadow: 0 12px 34px rgba(0,0,0,.4); }
+  .searchrow { height: 32px; border-radius: 16px; background: rgba(255,255,255,.06); display: flex; align-items: center; gap: 8px; padding: 0 13px; color: #8a94b8; font-size: 10px; }
+  .searchrow b { color: #22e7f5; }
+  .chips { display: flex; gap: 6px; margin-top: 9px; }
+  .chip { height: 22px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 5px;
+      font-size: 8.5px; letter-spacing: .06em; background: rgba(22,27,46,.95); border: 1px solid rgba(129,222,255,.12); color: #c7d3f0; }
+  .chip.on { background: rgba(34,231,245,.14); border-color: rgba(34,231,245,.55); color: #a9f7ff; }
+  .rows { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+  .row { height: 64px; border-radius: 12px; background: rgba(15,18,32,.82); border: 1px solid rgba(129,222,255,.10);
+      display: flex; align-items: center; padding: 0 12px; gap: 11px; }
+  .row .strip { width: 46px; height: 44px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; color: #0b0d18; }
+  .row .info { flex: 1; min-width: 0; }
+  .row .info b { display: block; font-size: 12px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .info span { display: block; font-size: 8.5px; color: #8a94b8; margin-top: 4px; letter-spacing: .05em; }
+  .row .right { text-align: right; font-size: 9px; color: #ff8ec9; white-space: nowrap; }
+  .row .right small { display: block; color: #8a94b8; font-size: 8px; margin-top: 4px; }
+  .row.sel { border-color: rgba(34,231,245,.75); box-shadow: inset 3px 0 0 #22e7f5, 0 0 20px rgba(34,231,245,.15);
+      background: rgba(26,40,66,.9); transform: translateX(8px); }
+  .hints { margin-top: auto; padding: 8px 4px 2px; color: #8a94b8; font-size: 8px; letter-spacing: .1em; display: flex; gap: 16px; }
+  .hints b { color: #22e7f5; font-weight: 600; }
+
+  .preview { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .card { flex: 1; background: rgba(15,18,32,.86); border: 1px solid rgba(129,222,255,.25); border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(34,231,245,.06); padding: 20px 24px 18px; display: flex; flex-direction: column; }
+  .head { display: flex; align-items: center; gap: 16px; }
+  .face { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: #0b0d18;
+      background: linear-gradient(160deg, #ffd36b, #ff8a3d); box-shadow: 0 0 24px rgba(255,138,61,.35); }
+  .titlebox { flex: 1; min-width: 0; }
+  .titlebox h2 { font-size: 34px; font-weight: 700; letter-spacing: .02em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rating { color: #22e7f5; font-size: 10px; letter-spacing: .16em; margin-top: 7px; }
+  .rating em { color: #8a94b8; font-style: normal; letter-spacing: .06em; margin-left: 8px; }
+  .heart { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 13px;
+      background: rgba(255,63,164,.12); border: 1px solid rgba(255,63,164,.45); color: #ff8ec9; }
+  .song { display: flex; justify-content: space-between; font-size: 10px; color: #9fb0d4; letter-spacing: .06em; margin-top: 13px; }
+  .song b { color: #dbe7ff; font-weight: 600; }
+  .viewport { height: 214px; border-radius: 13px; margin-top: 12px; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #141a3a 0%, #341a55 48%, #0a0a18 100%);
+      border: 1px solid rgba(129,222,255,.18); box-shadow: inset 0 0 60px rgba(34,231,245,.08); }
+  .viewport:before { content: ""; position: absolute; left: -30%; right: -30%; bottom: -20%; height: 80%;
+      background-image: linear-gradient(rgba(34,231,245,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(34,231,245,.18) 1px, transparent 1px);
+      background-size: 46px 46px; transform: perspective(190px) rotateX(66deg); transform-origin: top center; opacity: .8; }
+  .viewport .glow { position: absolute; left: 20%; top: 26%; width: 46%; height: 4px; background: linear-gradient(90deg, transparent, #22e7f5, transparent); filter: blur(2px); }
+  .viewport .tri { position: absolute; bottom: 30%; width: 130px; height: 130px; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: rgba(6,7,16,.85); border: 0; filter: drop-shadow(0 0 10px rgba(255,63,164,.5)); }
+  .viewport .t1 { right: 12%; } .viewport .t2 { right: 28%; width: 80px; height: 90px; filter: drop-shadow(0 0 10px rgba(34,231,245,.6)); }
+  .viewport .badge { position: absolute; left: 16px; top: 14px; font-size: 8px; letter-spacing: .2em; color: #22e7f5;
+      border: 1px solid rgba(34,231,245,.35); border-radius: 10px; padding: 4px 8px; background: rgba(9,11,22,.7); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 30px; margin-top: 11px; padding: 0 3px; }
+  .wave i { flex: 1; display: block; border-radius: 2px; background: linear-gradient(180deg, #22e7f5, #ff3fa4); opacity: .85; }
+  .stats { display: flex; gap: 8px; margin-top: 11px; }
+  .stat { flex: 1; height: 36px; border-radius: 10px; background: rgba(22,27,46,.9); border: 1px solid rgba(129,222,255,.14);
+      display: flex; flex-direction: column; justify-content: center; padding-left: 11px; }
+  .stat small { font-size: 7.5px; letter-spacing: .16em; color: #8a94b8; }
+  .stat b { font-size: 12px; color: #eaf2ff; margin-top: 2px; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .play { flex: 1; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(180deg, #3dffb0, #17b978); color: #052016; font-size: 14px; font-weight: 700; letter-spacing: .1em;
+      box-shadow: 0 0 28px rgba(57,255,154,.35); }
+  .play small { font-size: 8px; letter-spacing: .12em; opacity: .7; font-weight: 600; }
+  .alt { flex: 1; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px;
+      background: rgba(22,27,46,.92); border: 1px solid rgba(129,222,255,.16); color: #c7d3f0; font-size: 9px; letter-spacing: .1em; }
+  .alt b { color: #22e7f5; font-size: 9px; }
+
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: rgba(9,11,22,.94);
+      border-top: 1px solid rgba(34,231,245,.35); display: flex; align-items: center; padding: 0 18px; gap: 10px; z-index: 9; }
+  .nav { height: 32px; padding: 0 14px; border-radius: 9px; display: flex; align-items: center; gap: 7px;
+      background: rgba(22,27,46,.9); border: 1px solid rgba(129,222,255,.14); font-size: 9px; letter-spacing: .1em; color: #c7d3f0; }
+  .nav.pink { background: rgba(255,63,164,.18); border-color: rgba(255,63,164,.45); color: #ff9ed0; }
+  .nav.playbtn { margin-left: auto; background: linear-gradient(180deg, #3dffb0, #17b978); color: #052016; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="sky"></div><div class="stars"></div><div class="sun"></div>
+  <div class="pyramid p1"></div><div class="pyramid p2"></div>
+  <div class="glowline"></div><div class="grid"></div><div class="vignette"></div>
+
+  <div class="topbar">
+    <div class="avatar"></div>
+    <div class="user"><b>PLAYER</b><span>RANK 42 · GLOBAL</span></div>
+    <div class="pills">
+      <div class="pill"><i>★</i> 8,214</div><div class="pill"><i>◆</i> 138</div>
+      <div class="pill"><i>●</i> 1,902</div><div class="pill"><i>✦</i> 421</div><div class="pill"><i>◉</i> 36,540</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="search"><b>⌕</b> <span><b>[Ctrl+F]</b> Search levels...</span></div>
+    <div class="clock"><b>21:42:07</b><span>SESSION 01:18:44</span></div>
+    <div class="metric">144 FPS</div><div class="metric">VOL 78%</div>
+  </div>
+
+  <div class="content">
+    <div class="listpane">
+      <div class="caption">LEVEL SELECT <span>[W/S] NAVIGATE · [ENTER] PLAY · [CTRL+K] COMMANDS</span></div>
+      <div class="filter">
+        <div class="searchrow"><b>⌕</b><span><b>Ctrl+F</b> &nbsp; type to search...</span><span style="margin-left:auto;color:#8a94b8">214 levels</span></div>
+        <div class="chips">
+          <div class="chip on">◆ saved</div><div class="chip">★ official</div><div class="chip">♥ liked</div>
+          <div class="chip">▤ folders</div><div class="chip">⇅ sort: difficulty</div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row sel"><div class="strip" style="background:linear-gradient(160deg,#ffe066,#ff8a3d)">◆</div>
+          <div class="info"><b>Stereo Madness</b><span>ForeverBound · 2:00</span></div><div class="right">★ 1<small>142 BPM</small></div></div>
+        <div class="row"><div class="strip" style="background:linear-gradient(160deg,#7cf3ff,#22b8e7)">◆</div>
+          <div class="info"><b>Back On Track</b><span>DJVI · 2:20</span></div><div class="right">★ 2<small>132 BPM</small></div></div>
+        <div class="row"><div class="strip" style="background:linear-gradient(160deg,#8affc1,#1fbf75)">◆</div>
+          <div class="info"><b>Polargeist</b><span>Step · 2:14</span></div><div class="right">★ 3<small>148 BPM</small></div></div>
+        <div class="row"><div class="strip" style="background:linear-gradient(160deg,#ffd166,#ff7a3d)">◆</div>
+          <div class="info"><b>Dry Out</b><span>DJVI · 2:06</span></div><div class="right">★ 4<small>140 BPM</small></div></div>
+        <div class="row"><div class="strip" style="background:linear-gradient(160deg,#ff8ec9,#8b2fd6)">◆</div>
+          <div class="info"><b>Base After Base</b><span>DJVI · 2:12</span></div><div class="right">★ 5<small>128 BPM</small></div></div>
+      </div>
+      <div class="hints"><span><b>W/S</b> NAVIGATE</span><span><b>ENTER</b> SELECT</span><span><b>CTRL+K</b> COMMANDS</span></div>
+    </div>
+
+    <div class="preview">
+      <div class="caption" style="margin-left:2px">LEVEL PREVIEW</div>
+      <div class="card">
+        <div class="head">
+          <div class="face">◆</div>
+          <div class="titlebox">
+            <h2>Stereo Madness</h2>
+            <div class="rating">★ 1 STARS <em>EASY · 10</em></div>
+          </div>
+          <div class="heart">♥</div>
+        </div>
+        <div class="song"><span><b>Stereo Madness</b> — ForeverBound</span><span>142 BPM · 2:00</span></div>
+        <div class="viewport">
+          <div class="badge">LEVEL 1 · CLASSIC</div>
+          <div class="glow"></div><div class="tri t1"></div><div class="tri t2"></div>
+        </div>
+        <div class="wave">
+          <i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i>
+          <i style="height:26px"></i><i style="height:16px"></i><i style="height:30px"></i><i style="height:12px"></i>
+          <i style="height:20px"></i><i style="height:8px"></i><i style="height:24px"></i><i style="height:14px"></i>
+          <i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i>
+          <i style="height:30px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:8px"></i>
+          <i style="height:26px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:12px"></i>
+          <i style="height:28px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:24px"></i>
+          <i style="height:14px"></i><i style="height:30px"></i><i style="height:18px"></i><i style="height:9px"></i>
+          <i style="height:22px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:16px"></i>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>BEST %</small><b>100%</b></div>
+          <div class="stat"><small>ATTEMPTS</small><b>1,248</b></div>
+          <div class="stat"><small>COINS</small><b>3/3</b></div>
+          <div class="stat"><small>STARS</small><b>1</b></div>
+          <div class="stat"><small>LENGTH</small><b>2:00</b></div>
+        </div>
+        <div class="actions">
+          <div class="play">▶ PLAY <small>[ENTER]</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="nav pink">◀ BACK</div>
+    <div class="nav">⟳ RANDOM</div>
+    <div class="nav">◎ BROWSE</div>
+    <div class="nav">ⓘ LEVEL PAGE</div>
+    <div class="nav" style="background:rgba(124,58,237,.22);border-color:rgba(124,58,237,.6);color:#c4b0ff">⌨ COMMANDS</div>
+    <div class="nav playbtn">▶ PLAY &nbsp; [ENTER]</div>
+  </div>
+</div>
+</body>
+</html>

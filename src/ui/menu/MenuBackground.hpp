@@ -18,7 +18,8 @@ class MenuBackground : public cocos2d::CCNode {
 public:
     // `source` is GD's MenuGameLayer. It is hidden and re-drawn by this node
     // (through the blur) when blur is on.
-    static MenuBackground* create(cocos2d::CCNode* source, float dim, bool blur, bool triangles);
+    static MenuBackground* create(cocos2d::CCNode* source, float dim, bool blur, bool triangles,
+                                  bool synthwave = false);
 
     void setDim(float dim);
     // Crossfades to `texture` (cover-fit), or back to GD's scene with nullptr.
@@ -43,7 +44,7 @@ protected:
         bool leaving = false;
     };
 
-    bool init(cocos2d::CCNode* source, float dim, bool blur, bool triangles);
+    bool init(cocos2d::CCNode* source, float dim, bool blur, bool triangles, bool synthwave);
     static cocos2d::CCGLProgram* blurProgram();
     bool imageCoversScreen() const;
 
@@ -59,7 +60,7 @@ protected:
 
     // Level images, oldest first. Drawn over GD's scene; in blur mode they're
     // only drawn into the render texture.
-    cocos2d::CCNode* m_images = nullptr;
+    cocos2d::CCNodeRGBA* m_images = nullptr;
     std::vector<Image> m_imageStack;
     cocos2d::CCTexture2D* m_currentTexture = nullptr;
     int m_nextImageZ = 0; // decreasing: each new image goes under the previous ones

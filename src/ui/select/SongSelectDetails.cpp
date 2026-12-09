@@ -11,7 +11,34 @@ using namespace geode::prelude;
 
 namespace lazer {
 
-// --- left: title wedge + details ---
+namespace {
+    // A stylised audio strip: neon bars under the selected level's header,
+    // cyan fading to magenta. Decorative, with a stable pattern per level.
+    void addWaveform(CCNode* parent, float x, float y, float width, float height, float k, std::string const& seed) {
+        auto track = RoundedBox::create({width, height}, height / 2, {255, 255, 255, 14});
+        track->setAnchorPoint({0, 0});
+        track->setPosition({x, y});
+        parent->addChild(track);
+
+        int bars = std::clamp(static_cast<int>(width / (7 * k)), 12, 72);
+        float barW = width / bars * 0.55f;
+        float gap = width / bars;
+        size_t hash = std::hash<std::string> {}(seed);
+        for (int i = 0; i < bars; i++) {
+            float t = bars > 1 ? static_cast<float>(i) / (bars - 1) : 0.f;
+            float wobble = std::sin(static_cast<float>(i) * 0.7f + static_cast<float>(hash % 100) * 0.1f);
+            float v = 0.28f + 0.72f * std::fabs(wobble) * (0.55f + 0.45f * std::sin(t * 3.14159f));
+            float h = std::max(2 * k, height * v);
+            auto bar = RoundedBox::create({barW, h}, barW / 2, theme::lerp(theme::NEON_CYAN, theme::NEON_MAGENTA, t));
+            bar->setAnchorPoint({0, 0});
+            bar->setPosition({x + i * gap, y + (height - h) / 2});
+            bar->setOpacity(static_cast<GLubyte>(120 + 100 * v));
+            parent->addChild(bar);
+        }
+    }
+}
+
+// --- right: the selected level's preview card ---
 
 void SongSelect::updateWedge(bool animate) {
     // Rebuilt from scratch: drop the old level's buttons (and any press on them).
@@ -21,8 +48,11 @@ void SongSelect::updateWedge(bool animate) {
     m_songWidget = nullptr;
     m_loadingSpinner = nullptr;
     m_wedge->removeAllChildren();
+    // The preview card sits in the right-hand column.
+    float wedgeX = m_win.width - m_leftW - 20 * m_k;
+    m_wedge->setPositionX(wedgeX);
     if (animate) {
-        m_wedge->setPositionX(-24 * m_k);
+        m_wedge->setPositionX(wedgeX + 24 * m_k);
         m_wedgeAlpha.set(0);
         m_wedgeAlpha.to(1, 300, Easing::OutQuint);
     }
@@ -118,13 +148,20 @@ void SongSelect::updateWedge(bool animate) {
     }
     auto const& e = m_entries[m_visible[m_selected]];
 
-    // Title wedge.
-    float titleH = 170 * k;
-    auto titleBox = RoundedBox::create({w + 60 * k, titleH + 20 * k}, CORNER * k, {0, 0, 0, 165});
+    // Preview header card.
+    float titleH = 176 * k;
+    auto titleBox = RoundedBox::create({w + 24 * k, titleH + 16 * k}, CORNER * k, theme::GLASS);
     titleBox->setAnchorPoint({0, 0});
-    titleBox->setPosition({-60 * k, H - titleH});
-    titleBox->setSkewX(skewDegrees());
+    titleBox->setPosition({-24 * k, H - titleH});
+    titleBox->setBorder(1.f, theme::GLASS_BORDER);
+    titleBox->setShadow(16 * k, {0, 0, 0, 110});
     m_wedge->addChild(titleBox);
+
+    auto caption = makeText("LEVEL PREVIEW", Weight::SemiBold, 10 * k);
+    caption->setColor(theme::rgb(theme::NEON_CYAN));
+    caption->setAnchorPoint({0, 0.5f});
+    caption->setPosition({36 * k, H - 12 * k});
+    m_wedge->addChild(caption, 1);
 
     float x0 = 36 * k;
     float maxW = w - x0 - 40 * k;
@@ -133,7 +170,7 @@ void SongSelect::updateWedge(bool animate) {
     auto title = makeText(e.name, Weight::SemiBold, 36 * k);
     if (e.packHeader && pack) title->setColor(pack->textColor);
     title->setAnchorPoint({0, 0.5f});
-    title->setPosition({x0, H - 38 * k});
+    title->setPosition({x0, H - 44 * k});
     fit(title, titleW);
     m_wedge->addChild(title, 1);
 
@@ -146,7 +183,7 @@ void SongSelect::updateWedge(bool animate) {
         CCSize size {iconH * 1.4f, iconH};
         // Icon only: a small square-ish pill, icon centred.
         auto iconButton = [&](char const* glyph, float x, ccColor4B color, std::function<void()> action) {
-            auto& b = addButton(m_wedgeButtons, m_wedge, glyph, "", {x, H - 38 * k}, iconH, color, std::move(action), 0);
+            auto& b = addButton(m_wedgeButtons, m_wedge, glyph, "", {x, H - 44 * k}, iconH, color, std::move(action), 0);
             b.node->setContentSize(size);
             b.bg->setContentSize(size);
             for (auto child : CCArrayExt<CCNode*>(b.node->getChildren())) {
@@ -236,14 +273,16 @@ void SongSelect::updateWedge(bool animate) {
     if (statsRow->getContentSize().width > maxW - 44 * k) statsRow->setScale((maxW - 44 * k) / statsRow->getContentSize().width);
     m_wedge->addChild(statsRow, 1);
 
+    // Waveform and heat strip under the header.
+    addWaveform(m_wedge, x0, H - titleH + 8 * k, maxW, 16 * k, k, e.name);
+
     // Details panel, scrollable: there's more than fits on short screens.
     float top = H - titleH - 8 * k;
     float bottom = m_footerH + 10 * k;
-    auto details = RoundedBox::create({w + 60 * k, top - bottom}, CORNER * k, {0, 0, 0, 130});
+    auto details = RoundedBox::create({w + 24 * k, top - bottom}, CORNER * k, theme::GLASS_DEEP);
     details->setAnchorPoint({0, 0});
-    // Sheared from the bottom: shift left so its top edge lines up under the title wedge.
-    details->setPosition({-60 * k - (top - bottom) * SHEAR, bottom});
-    details->setSkewX(skewDegrees());
+    details->setPosition({-24 * k, bottom});
+    details->setBorder(1.f, theme::GLASS_BORDER);
     m_wedge->addChild(details);
     buildDetails(top, bottom);
 }

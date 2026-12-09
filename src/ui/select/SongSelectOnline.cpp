@@ -205,11 +205,11 @@ bool SongSelect::canClaimPack(packs::Pack const& p) const {
 
 void SongSelect::buildOnlineFilter() {
     float k = m_k;
-    float left = m_win.width - m_rightW;
+    float left = 22 * k;
     float H = m_win.height;
     float searchY = H - 30 * k;
-    float x0 = left + 30 * k;
-    float rowW = m_rightW - 50 * k;
+    float x0 = left + 20 * k;
+    float rowW = m_rightW - 60 * k;
     float xRight = x0 + rowW;
 
     // How many there are, at the right, with a spinner while a page is on its way.

@@ -4,13 +4,13 @@
 		"win": "2.2091",
 		"android": "2.2091"
 	},
-	"id": "kamol1dn.lazer-ui",
+	"id": "johnnycarriere.synthwave-ui",
 	"early-load": true,
-	"name": "Lazer UI",
-	"version": "v0.7.3",
-	"developer": "Kamol1dn",
-	"description": "A smooth, music-reactive menu overhaul inspired by osu!lazer.",
-	"repository": "https://github.com/kamol1dn/GD-lazer",
+	"name": "Synthwave UI",
+	"version": "v0.1.0",
+	"developer": "Johnnycarriere215",
+	"description": "A dark-glass synthwave and cyberpunk HUD for Geometry Dash's menus and level select.",
+	"repository": "https://github.com/Johnnycarriere215/GD-UI-Overhaul",
 	"tags": [
 		"interface",
 		"enhancement",
@@ -137,15 +137,39 @@
 	"settings": {
 		"enabled": {
 			"type": "bool",
-			"name": "Enable Lazer menu",
-			"description": "Replace the main menu with the Lazer-style menu. Takes effect next time the menu loads.",
+			"name": "Enable Synthwave UI",
+			"description": "Replace the menus and level select with the synthwave HUD. Off returns Geometry Dash's own screens untouched. Takes effect next time the menu loads.",
+			"default": true
+		},
+		"synthwave-background": {
+			"type": "bool",
+			"name": "Synthwave backdrop",
+			"description": "Draw the neon perspective grid, horizon glow and pyramid silhouettes behind the menus. Takes effect next time the menu loads.",
+			"default": true
+		},
+		"status-bar": {
+			"type": "bool",
+			"name": "Top status bar",
+			"description": "Show the translucent header with your profile, currencies, clock, FPS, volume and mod buttons.",
+			"default": true
+		},
+		"bottom-dock": {
+			"type": "bool",
+			"name": "Bottom dock",
+			"description": "Show the floating navigation dock at the bottom of the menu and level select.",
+			"default": true
+		},
+		"command-palette": {
+			"type": "bool",
+			"name": "Quick command palette",
+			"description": "Enable the Ctrl+K palette with quick navigation and level search.",
 			"default": true
 		},
 		"check-updates": {
 			"type": "bool",
 			"name": "Check for updates",
-			"description": "Lazer UI isn't on the Geode index, so it checks GitHub for new versions when the game starts and offers to install them.",
-			"default": true
+			"description": "Unused in this fork: Synthwave UI never contacts the upstream Lazer UI repository.",
+			"default": false
 		},
 		"restyle-popups": {
 			"type": "bool",
@@ -155,8 +179,8 @@
 		},
 		"restyle-gameplay": {
 			"type": "bool",
-			"name": "Lazer pause and results",
-			"description": "Show the pause menu and the level complete screen the osu! way. GD's options and other mods' pause buttons stay reachable from them. Off by default: GD's own screens stay.",
+			"name": "Restyle pause and results",
+			"description": "Show the pause menu and the level complete screen in the synthwave HUD, with GD's options and other mods' pause buttons still reachable. Off by default: GD's own screens stay.",
 			"default": false
 		},
 		"idle-dance": {
@@ -167,8 +191,8 @@
 		},
 		"restyle-profiles": {
 			"type": "bool",
-			"name": "Lazer profiles",
-			"description": "Show player profiles (yours and everyone else's) as a full osu!-style page instead of GD's popup.",
+			"name": "Full player profiles",
+			"description": "Show player profiles (yours and everyone else's) as a full page instead of GD's popup.",
 			"default": true
 		},
 		"intro": {

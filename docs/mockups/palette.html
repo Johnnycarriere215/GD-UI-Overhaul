@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Synthwave UI - command palette mockup</title>
+<style>
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: Outfit; src: url('../../resources/fonts/Outfit-Bold.ttf'); font-weight: 700; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #06070e; color: #eaf2ff; font-family: Outfit, sans-serif; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .sky { position: absolute; inset: 0; background:
+      radial-gradient(80% 60% at 62% 55%, rgba(255,63,164,.18), transparent 60%),
+      linear-gradient(180deg, #04050e 0%, #0b0a20 42%, #24103c 58%, #08060f 100%); }
+  .stars { position: absolute; inset: 0 0 45% 0; background-image:
+      radial-gradient(1.5px 1.5px at 12% 30%, rgba(220,235,255,.75), transparent 100%),
+      radial-gradient(1px 1px at 28% 18%, rgba(220,235,255,.55), transparent 100%),
+      radial-gradient(1.5px 1.5px at 47% 40%, rgba(220,235,255,.65), transparent 100%),
+      radial-gradient(1px 1px at 74% 24%, rgba(220,235,255,.5), transparent 100%),
+      radial-gradient(1.5px 1.5px at 88% 12%, rgba(220,235,255,.6), transparent 100%); }
+  .sun { position: absolute; left: 63%; top: 26%; width: 280px; height: 280px; border-radius: 50%;
+      background: linear-gradient(180deg, #ffd36b 0%, #ff8a3d 28%, #ff3fa4 62%, #a328d6 100%);
+      box-shadow: 0 0 90px 20px rgba(255,63,164,.28);
+      -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 24px);
+      mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 24px); opacity: .92; }
+  .glowline { position: absolute; left: 0; right: 0; top: 51.5%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,63,164,.85), rgba(34,231,245,.5), transparent);
+      filter: blur(1px); box-shadow: 0 0 26px 6px rgba(255,63,164,.25); }
+  .grid { position: absolute; left: -60%; right: -60%; bottom: -6%; height: 62%;
+      transform: perspective(340px) rotateX(64deg); transform-origin: top center;
+      background-image: linear-gradient(rgba(34,231,245,.32) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,231,245,.24) 1px, transparent 1px);
+      background-size: 90px 90px;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 22%); opacity: .85; }
+  .pyramid { position: absolute; bottom: 46.5%; background: #070813; }
+  .p1 { left: 72%; width: 150px; height: 150px; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, #14122c, #070813); filter: drop-shadow(0 0 14px rgba(34,231,245,.35)); }
+  .p2 { left: 83%; width: 230px; height: 230px; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, #190f28, #070813); filter: drop-shadow(0 0 16px rgba(255,63,164,.4)); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 45%, transparent 40%, rgba(3,3,8,.75) 100%); }
+
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 66px; display: flex; align-items: center;
+      padding: 0 18px; gap: 12px; background: rgba(15,18,32,.86); border-bottom: 1px solid rgba(34,231,245,.35); z-index: 2; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #22e7f5, #7c3aed 60%, #ff3fa4);
+      border: 1px solid rgba(34,231,245,.6); }
+  .user { display: flex; flex-direction: column; line-height: 1.05; }
+  .user b { font-size: 14px; letter-spacing: .06em; }
+  .user span { font-size: 9px; color: #8a94b8; letter-spacing: .16em; margin-top: 3px; }
+  .pill { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 12px;
+      background: rgba(22,27,46,.9); border: 1px solid rgba(129,222,255,.18); font-size: 10px; color: #c7d3f0; }
+  .pill i { font-style: normal; color: #22e7f5; }
+  .spacer { flex: 1; }
+  .clock { text-align: right; line-height: 1.05; }
+  .clock b { color: #22e7f5; font-size: 15px; }
+  .clock span { display: block; color: #ff3fa4; font-size: 8px; letter-spacing: .12em; margin-top: 3px; }
+  .metric { font-size: 10px; color: #8a94b8; letter-spacing: .08em; }
+
+  .dim { position: absolute; inset: 0; background: rgba(4,5,14,.75); z-index: 5; }
+  .palette { position: absolute; left: 50%; top: 232px; transform: translateX(-50%); width: 750px; z-index: 6;
+      background: rgba(9,11,22,.97); border: 1px solid rgba(129,222,255,.28); border-radius: 18px;
+      box-shadow: 0 34px 90px rgba(0,0,0,.7), 0 0 60px rgba(34,231,245,.07); overflow: hidden; }
+  .rule { height: 2px; margin: 0 21px; background: linear-gradient(90deg, #22e7f5 0 62%, #ff3fa4 62% 100%); }
+  .head { padding: 16px 22px 14px; position: relative; }
+  .head h2 { font-size: 16px; font-weight: 700; letter-spacing: .14em; }
+  .head p { margin-top: 5px; font-size: 8px; letter-spacing: .22em; color: #8a94b8; }
+  .keycap { position: absolute; right: 22px; top: 18px; height: 22px; padding: 0 10px; border-radius: 6px;
+      display: flex; align-items: center; background: rgba(255,63,164,.10); border: 1px solid rgba(255,63,164,.5);
+      color: #ff8ec9; font-size: 9px; font-weight: 600; letter-spacing: .12em; }
+  .search { margin: 0 22px 12px; height: 42px; border-radius: 11px; background: rgba(22,27,46,.95);
+      border: 1px solid rgba(34,231,245,.22); display: flex; align-items: center; gap: 11px; padding: 0 15px;
+      color: #8a94b8; font-size: 12px; }
+  .search b { color: #22e7f5; font-size: 13px; }
+  .search .caret { width: 1px; height: 16px; background: #22e7f5; margin-left: -6px; }
+  .rows { padding: 0 22px; display: flex; flex-direction: column; gap: 5px; }
+  .row { height: 47px; border-radius: 10px; background: rgba(22,27,46,.92); border: 1px solid rgba(129,222,255,.16);
+      display: flex; align-items: center; gap: 11px; padding: 0 13px; position: relative; }
+  .row.sel { border-color: rgba(34,231,245,.6); background: rgba(34,231,245,.10); }
+  .row.sel:before { content: ""; position: absolute; left: 1px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: #22e7f5; }
+  .tile { width: 29px; height: 29px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; }
+  .row b { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  .row .hint { margin-left: auto; font-size: 8px; letter-spacing: .18em; color: #8a94b8; }
+  .row.sel .hint { color: #22e7f5; }
+  .pink .tile { background: rgba(255,63,164,.12); color: #ff8ec9; }
+  .violet .tile { background: rgba(124,58,237,.16); color: #c4b0ff; }
+  .green .tile { background: rgba(57,255,154,.10); color: #7dffc1; }
+  .cyan .tile { background: rgba(34,231,245,.10); color: #22e7f5; }
+  .foot { margin-top: 12px; border-top: 1px solid rgba(129,222,255,.16); padding: 11px 22px 13px;
+      display: flex; justify-content: space-between; font-size: 8px; letter-spacing: .16em; color: #8a94b8; }
+  .foot b { color: #22e7f5; font-weight: 600; }
+  .foot .count { color: #22e7f5; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="sky"></div><div class="stars"></div><div class="sun"></div>
+  <div class="pyramid p1"></div><div class="pyramid p2"></div>
+  <div class="glowline"></div><div class="grid"></div><div class="vignette"></div>
+
+  <div class="topbar">
+    <div class="avatar"></div>
+    <div class="user"><b>PLAYER</b><span>RANK 42 · GLOBAL</span></div>
+    <div class="pill"><i>★</i> 8,214</div><div class="pill"><i>◆</i> 138</div>
+    <div class="pill"><i>●</i> 1,902</div><div class="pill"><i>✦</i> 421</div><div class="pill"><i>◉</i> 36,540</div>
+    <div class="spacer"></div>
+    <div class="clock"><b>21:42:07</b><span>SESSION 01:18:44</span></div>
+    <div class="metric">144 FPS</div><div class="metric">VOL 78%</div>
+  </div>
+
+  <div class="dim"></div>
+  <div class="palette">
+    <div class="head">
+      <h2>COMMAND PALETTE</h2>
+      <p>SYNTHWAVE UI · QUICK NAVIGATION</p>
+      <div class="keycap">CTRL&nbsp;&nbsp;K</div>
+    </div>
+    <div class="rule"></div>
+    <div class="search"><b>⌕</b><span>type a command...</span><span class="caret"></span><span style="margin-left:auto;font-size:9px;letter-spacing:.12em">ESC TO CLOSE</span></div>
+    <div class="rows">
+      <div class="row sel cyan"><div class="tile">▶</div><b>Play classic levels</b><span class="hint">LEVEL SELECT</span></div>
+      <div class="row pink"><div class="tile">⤢</div><b>Play platformer levels</b><span class="hint">LEVEL SELECT</span></div>
+      <div class="row green"><div class="tile">▦</div><b>Today's daily level</b><span class="hint">DAILY</span></div>
+      <div class="row cyan"><div class="tile">◎</div><b>Search levels online</b><span class="hint">COMMUNITY</span></div>
+      <div class="row violet"><div class="tile">◈</div><b>Open the icon kit</b><span class="hint">GARAGE</span></div>
+      <div class="row pink"><div class="tile">✎</div><b>My levels and lists</b><span class="hint">CREATE</span></div>
+      <div class="row green"><div class="tile">★</div><b>Leaderboards</b><span class="hint">OVERLAY</span></div>
+      <div class="row violet"><div class="tile">⚙</div><b>Settings</b><span class="hint">OVERLAY</span></div>
+    </div>
+    <div class="foot"><span><b>UP/DOWN</b> NAVIGATE &nbsp;&nbsp;&nbsp; <b>ENTER</b> RUN &nbsp;&nbsp;&nbsp; <b>ESC</b> CLOSE</span><span class="count">8 COMMANDS</span></div>
+  </div>
+</div>
+</body>
+</html>

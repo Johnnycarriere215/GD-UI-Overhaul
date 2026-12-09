@@ -4,6 +4,7 @@
 #include "../core/RoundedBox.hpp"
 
 #include <Geode/cocos/include/cocos2d.h>
+#include <array>
 #include <functional>
 #include <string>
 #include <vector>
@@ -63,6 +64,8 @@ public:
     void show();
     void hide();
     float height() const { return m_height; }
+    // What the search pill in the status bar does (the level search).
+    void setSearch(std::function<void()> action);
     // Whether a panel or overlay sits under the bar right now: the shadow under
     // the bar then hides, so it doesn't darken the top of that panel.
     void setCoveredCheck(std::function<bool()> covered) { m_covered = std::move(covered); }
@@ -72,6 +75,7 @@ public:
 protected:
     bool init() override;
     void layout();
+    void updateStatus();
 
     float m_height = 0;
     cocos2d::CCNode* m_content = nullptr;
@@ -80,7 +84,20 @@ protected:
     cocos2d::CCNode* m_user = nullptr;
     cocos2d::CCLabelBMFont* m_clock = nullptr;
     cocos2d::CCLabelBMFont* m_running = nullptr;
+    cocos2d::CCLabelBMFont* m_fps = nullptr;
+    cocos2d::CCLabelBMFont* m_volume = nullptr;
+    cocos2d::CCNode* m_search = nullptr;
+    std::function<void()> m_searchAction;
+    struct StatPill {
+        cocos2d::CCNode* node = nullptr;
+        cocos2d::CCLabelBMFont* label = nullptr;
+        char const* key = "0";
+    };
+    std::array<StatPill, 5> m_pills {};
+    cocos2d::CCNode* m_stats = nullptr;
     float m_runningSeconds = 0;
+    float m_fpsAverage = 60.f;
+    float m_statusAge = 0.f;
     float m_rightEdge = 0;
 
     Tweened<float> m_offset {1.f}; // 0 = shown, 1 = fully above the screen

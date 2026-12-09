@@ -33,8 +33,8 @@ namespace songselect {
     // The label keeps clear of the finger holding the bar.
     inline constexpr float SCROLLBAR_LABEL_GAP = 64;
     inline constexpr float PANEL_SPACING = 3;   // BeatmapCarousel.SPACING
-    inline constexpr float ACTIVE_X = 25;       // Panel.active_x_offset
-    inline constexpr float CORNER = 10;         // Panel.CORNER_RADIUS
+    inline constexpr float ACTIVE_X = 18;       // selected row nudges into the screen
+    inline constexpr float CORNER = 12;         // glass card radius
     inline constexpr float FOOTER_HEIGHT = 50;  // ScreenFooter.HEIGHT
     inline constexpr float FILTER_HEIGHT = 96;
     inline constexpr float STRIP_WIDTH = 64;
@@ -43,12 +43,15 @@ namespace songselect {
     // they matter (Panel.updateXOffset: collapsed sets sit furthest back).
     inline constexpr float PACK_HEADER_HEIGHT = 80;
     inline constexpr float PACK_LEVEL_HEIGHT = 56;
-    inline constexpr float PACK_REST_X = 40;
-    inline constexpr float PACK_LEVEL_REST_X = 30;
+    // Flat list: pack rows stay in the column instead of resting off its edge.
+    inline constexpr float PACK_REST_X = 0;
+    inline constexpr float PACK_LEVEL_REST_X = 0;
     inline constexpr float PACK_STRIP_WIDTH = 44;
     inline constexpr float PACK_OPEN_GAP = 18;    // room above an open pack and below its last level
-    inline constexpr ccColor4B PACK_LEVEL_BG {26, 25, 33, 235};
-    inline constexpr float SHEAR = 0.2f;        // OsuGame.SHEAR
+    inline constexpr ccColor4B PACK_LEVEL_BG {12, 15, 27, 235};
+    // Synthwave cards are flat: keeping the shear at zero also keeps all of
+    // the existing width/skew math correct without touching every formula.
+    inline constexpr float SHEAR = 0.0f;
     inline constexpr float PREVIEW_DELAY = 150; // SongSelect.SELECTION_DEBOUNCE
     inline constexpr float THUMB_DELAY = 150;
     // Panels built per frame, nearest the middle of the view first: a fast
@@ -82,11 +85,11 @@ namespace songselect {
     inline constexpr float ONLINE_QUERY_DEBOUNCE = 350;
     inline constexpr float ONLINE_FILTER_DEBOUNCE = 150;
 
-    inline constexpr ccColor4B PANEL_BG {36, 34, 44, 235};
-    inline constexpr ccColor4B PANEL_HOVER {58, 54, 72, 245};
-    inline constexpr ccColor4B PINK {238, 51, 153, 255};
-    inline constexpr ccColor4B PURPLE {102, 68, 204, 255};
-    inline constexpr ccColor4B TAB {60, 56, 76, 255};
+    inline constexpr ccColor4B PANEL_BG {15, 18, 32, 235};
+    inline constexpr ccColor4B PANEL_HOVER {26, 40, 66, 245};
+    inline constexpr ccColor4B PINK {255, 63, 164, 255};
+    inline constexpr ccColor4B PURPLE {124, 58, 237, 255};
+    inline constexpr ccColor4B TAB {22, 27, 46, 245};
 
     // Kept between visits (and across a round trip into gameplay), per kind.
     struct Remembered {

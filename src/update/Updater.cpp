@@ -16,11 +16,13 @@ using namespace geode::prelude;
 namespace lazer::updater {
 
 namespace {
-    constexpr auto MOD_JSON_URL = "https://raw.githubusercontent.com/kamol1dn/GD-lazer/main/mod.json";
-    constexpr auto RELEASE_URL = "https://github.com/kamol1dn/GD-lazer/releases/download/{}/kamol1dn.lazer-ui.geode";
-    constexpr auto CHANGELOG_URL = "https://raw.githubusercontent.com/kamol1dn/GD-lazer/main/changelog.md";
-    constexpr auto RELEASE_API_URL = "https://api.github.com/repos/kamol1dn/GD-lazer/releases/tags/{}";
-    constexpr auto RELEASES_PAGE = "https://github.com/kamol1dn/GD-lazer/releases";
+    // This fork never pulls releases from upstream Lazer UI. These point at the
+    // fork's own repository so no request can reach the original project.
+    constexpr auto MOD_JSON_URL = "https://raw.githubusercontent.com/Johnnycarriere215/GD-UI-Overhaul/main/mod.json";
+    constexpr auto RELEASE_URL = "https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/download/{}/johnnycarriere.synthwave-ui.geode";
+    constexpr auto CHANGELOG_URL = "https://raw.githubusercontent.com/Johnnycarriere215/GD-UI-Overhaul/main/changelog.md";
+    constexpr auto RELEASE_API_URL = "https://api.github.com/repos/Johnnycarriere215/GD-UI-Overhaul/releases/tags/{}";
+    constexpr auto RELEASES_PAGE = "https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases";
 
     State g_state = State::Idle;
     std::string g_latest;
@@ -354,7 +356,12 @@ std::string incompatibility(matjson::Value const& json) {
     return "";
 }
 
-void onMenu(CCNode* menu, float delay) {
+void onMenu(CCNode*, float) {
+    // Updates are disabled in this fork: nothing checks upstream Lazer UI.
+    return;
+}
+
+void onMenuLegacy(CCNode* menu, float delay) {
     if (!Mod::get()->getSettingValue<bool>("check-updates")) return;
 
     // Prompt from the menu itself, after `delay`, as long as it's still on screen.

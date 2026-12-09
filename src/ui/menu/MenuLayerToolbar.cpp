@@ -105,6 +105,7 @@ void LazerMenuLayer::collectToolbarButtons() {
             }
 
             Ref<CCMenuItem> target = item;
+            m_fields->claimedButtons.push_back(item);
             std::function<void()> action = [target] { target->activate(); };
             // Daily chests get our own overlay instead of GD's popup.
             if (id == "daily-chest-button") action = [this] { this->toggleRewards(); };
@@ -171,8 +172,43 @@ void LazerMenuLayer::collectToolbarButtons() {
             }});
         }
     }
+    // Some mods (menu replacers, shortcut mods) attach their button straight
+    // to GD's main-menu instead of a side menu. That whole node is hidden, so
+    // rescue any non-vanilla button into the dock's tray rather than losing it.
+    if (auto menu = this->getChildByID("main-menu")) {
+        constexpr std::array VANILLA_MAIN {
+            "play-button", "icon-kit-button", "editor-button", "profile-button", "versus-button",
+        };
+        for (auto item : CCArrayExt<CCMenuItem*>(menu->getChildren())) {
+            if (!typeinfo_cast<CCMenuItem*>(item)) continue;
+            std::string id = item->getID();
+            if (std::find(VANILLA_MAIN.begin(), VANILLA_MAIN.end(), id) != VANILLA_MAIN.end()) continue;
+            if (std::find(m_fields->claimedButtons.begin(), m_fields->claimedButtons.end(), item) != m_fields->claimedButtons.end()) continue;
+
+            CCNode* iconNode = nullptr;
+            if (auto sprite = typeinfo_cast<CCMenuItemSprite*>(item)) {
+                if (auto normal = sprite->getNormalImage()) iconNode = lazer::snapshotNode(normal);
+            }
+            Ref<CCMenuItem> target = item;
+            m_fields->claimedButtons.push_back(item);
+            item->setVisible(false);
+            add(id, {iconNode, id.empty() ? "mod button" : prettyId(id), [target] { target->activate(); }});
+            log::debug("Rescued main-menu mod button: {}", id);
+        }
+    }
+
     std::stable_sort(right.begin(), right.end(), [](auto& a, auto& b) { return a.first < b.first; });
-    for (auto& [_, item] : right) toolbar->addRight(std::move(item));
+    for (auto& [order, item] : right) {
+        // Geode, Globed and unknown mod buttons go to the dock's external tray;
+        // the rest stay in the status bar. Their actions still activate the
+        // original menu items, so nothing about the other mods changes.
+        bool noBar = !Mod::get()->getSettingValue<bool>("status-bar");
+        if (m_fields->dock && (order >= 30 || noBar)) {
+            m_fields->dock->addExternal(item.icon, item.tooltip, std::move(item.action));
+        } else {
+            toolbar->addRight(std::move(item));
+        }
+    }
 
     // Profile: the vanilla button lives in profile-menu (or main-menu on some setups).
     CCMenuItem* profile = nullptr;

@@ -1,146 +1,152 @@
-# Lazer UI
+# Synthwave UI
+
+**A dark-glass synthwave HUD for Geometry Dash's menus and level select.**
+
+Deep indigo glass, neon cyan and magenta light, a perspective grid running to a striped sun, a persistent status bar, a floating navigation dock, and a two-column level select built around a big preview card. Everything is drawn in code and ships inside one `.geode`.
 
 > [!IMPORTANT]
-> Ported to GD 2.2091 and Geode v6 in v0.7.0 (Windows and Android; Mac is paused for now). Still on GD 2.2081? Use v0.6.4.
-
-> **It is not intended for Geode's official mod index, and never will be.** Please do not submit it there or ask for it to be added.
+> This is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn, restyled from top to bottom. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
 >
-> Builds come from this repo's source through GitHub Actions: grab the `.geode` from [Releases](https://github.com/kamol1dn/GD-lazer/releases) or the latest [Actions](https://github.com/kamol1dn/GD-lazer/actions) run. They aren't reviewed by Geode, so install manually and at your own risk.
->
-> **How to install, step by step for Windows and Android: [INSTALL.md](INSTALL.md).**
+> Requires **GD 2.2091**, **Geode 6.1.0** and **Image Plus**. Windows and Android.
 
-## About design
-
-I understand the concern about how closely it follows osu!lazer's design. Credit for that design belongs to ppy and the osu! team. It's mostly a personal project and it is up to you whether you want to use this mod, i just wanted gd to look like osu, that's it...
-
-## About
-
-A Geode mod that rebuilds Geometry Dash's menus in the style of osu!lazer: a music-reactive main menu, a song-select screen for your levels, map packs and online lists, a page for every level, full-screen overlays for settings, chests, achievements, paths and more, an osu!-style pause menu, and an intro and outro, all animated and with sounds.
-
-Lazer UI is a personal project, developed with heavy use of AI coding tools.
-
-> [!WARNING]
-> **Alpha version, for testing.** Lazer UI is early and under active development, and it is **prone to crashes**. It hooks deep into GD's menus, so expect bugs, crashes and unfinished screens, especially alongside other menu mods. Back up your save (or use cloud save) before trying it, and please report crashes with the crash log.
-
-It replaces GD's menus, not its gameplay. GD's own screens and handlers still run underneath, so progress, saving, account features and other mods keep working.
-
-> Not affiliated with or endorsed by ppy or osu!. Animation behaviour is adapted from the MIT-licensed [osu!](https://github.com/ppy/osu) and [osu-framework](https://github.com/ppy/osu-framework) source code.
+**Download:** [Synthwave UI v0.1.0](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [install guide](INSTALL.md) · [changelog](changelog.md)
 
 ## Screenshots
 
-![Main menu](docs/screenshots/main-menu.jpg)
+> These are **design previews rendered from this fork's implemented layout and palette**, not in-game captures: Geometry Dash cannot run in the build environment. The real mod draws the same screens with the same spacing and colours, minus the browser's font rasterisation.
 
-| | |
+### Main menu
+
+![Synthwave UI main menu: neon grid, striped sun, glass status bar and six-slot dock](docs/screenshots/synthwave-main-menu.png)
+
+### Level select
+
+![Synthwave UI level select: level list on the left, large preview card on the right](docs/screenshots/synthwave-level-select.png)
+
+### Command palette (`Ctrl+K`)
+
+![Synthwave UI command palette with colour-coded commands and keyboard hints](docs/screenshots/synthwave-command-palette.png)
+
+The HTML sources for the previews live in [`docs/mockups/`](docs/mockups/), so the layout can be inspected or re-rendered without launching the game.
+
+## What it is
+
+- **A synthwave skyline instead of GD's background.** A procedural perspective grid scrolls toward the horizon under a magenta sun, stars and low-poly pyramids. No background texture is bundled.
+- **A status bar that stays put.** Player badge, five currency pills, wall clock, session timer, live FPS, music volume and a `Ctrl+F` level-search pill, all in one glass strip.
+- **A floating dock for the things you actually use.** Icon Kit, Level Editor, Leaderboards, Community and Settings with `[1]`–`[5]` hotkeys, a touch-friendly Palette slot, and a separate tray where other mods' buttons sit.
+- **A level select that leads with the level.** Searchable list on the left; difficulty face, title, creator, song, BPM, waveform, stats and a glowing Play button on the right. Saved, official, map-pack, gauntlet, daily/weekly/event and online lists all use it.
+- **One palette everywhere.** Settings, level pages, profiles, leaderboards, quests, paths, shops, comments, popups, pause and results pick up the same glass-and-neon scheme.
+- **A command palette that feels native.** `Ctrl+K` opens a searchable jump list with per-command accent colours, hover and keyboard navigation, `ENTER` to run, `ESC` to close. It scales itself down on short screens so every command stays visible, and it has touch entry points in the dock and level-select footer.
+
+## Controls
+
+| Input | Action |
 |---|---|
-| ![Song select](docs/screenshots/song-select.jpg) | ![Browsing online](docs/screenshots/online.jpg) |
-| Song select | Browsing online (featured) |
-| ![Level page](docs/screenshots/level-page.jpg) | ![Pause menu](docs/screenshots/pause.jpg) |
-| Level page | Pause menu |
-| ![Paths](docs/screenshots/paths.jpg) | ![Profile](docs/screenshots/profile.jpg) |
-| Paths | Profile |
-| ![Settings](docs/screenshots/settings.jpg) | |
-| Settings | |
+| `Ctrl+K` | Open the command palette |
+| `Ctrl+F` | Jump to level search |
+| `1` – `5` | Icon Kit, Level Editor, Leaderboards, Community, Settings |
+| `W` / `S` | Move through the level list |
+| `Enter` | Play the selected level / confirm |
+| `Escape` | Close the palette or current page |
+| `Tab` | Left alone for other mods (e.g. Eclipse) |
 
-## Platforms
+Mouse, touch and controller all work; the dock and palette have tap targets sized for phones.
 
-Windows and Android, for GD 2.2091 and Geode 6.1.0. macOS is paused from v0.7.0 (Geode's 2.2091 Mac bindings are still incomplete): v0.6.4 is the last for Mac and for GD 2.2081. Installing on each: [INSTALL.md](INSTALL.md). Every Actions run builds both into one `.geode`. The osu! cursor is Windows-only; phones get tilt parallax instead of the mouse one.
+## Compatibility
 
-## Features
+The mod never removes GD's nodes. Vanilla menus are hidden, not deleted, and every button keeps its original action; Synthwave UI just gives it a new home.
 
-**Main menu**
-- Pulsing logo with an audio visualiser, beat-synced side flashes and drifting triangles
-- Button bar with **play**, **create** and **browse** submenus in place of GD's creator hub:
-  - play: classic, platformer, daily, weekly, event
-  - create: my levels, my lists
-  - browse: search, featured, lists, hall of fame, magic, recent (and sent, for moderators)
-- Toolbar with every vanilla and mod menu button: gauntlets and map packs on the left; achievements, statistics, leaderboards, quests, paths, chests, vault, treasure room, the music player and mods on the right. Other mods' creator hub buttons move here too
-- Blurred, parallax background that crossfades to the playing level's thumbnail
-
-**Music player**
-- The menu plays the downloaded songs of your saved levels instead of the menu loop
-- Now-playing card with previous / play / next / shuffle, a seek bar and a song ticker
-- Block songs you never want to hear (sound-effect packs and the like); tracks under 30 s are skipped
-- With Ventilla installed, its live radio can be the menu's music instead
-
-**Song select**
-- Your saved levels and RobTop's in one curved carousel, with search, folders, groups and sorting; classic and platformer levels are separate lists
-- The selected level's details on the left: progress, description, song, options, comments and leaderboard. Its song previews and its thumbnail becomes the background
-- Map packs open here too: a pack's row unfolds into its levels
-- Online lists are the same screen: search, featured, lists, hall of fame, magic, recent and sent load a page at a time as you scroll, with a sort, GD's filters, a pager and refresh. Lists unfold into their levels, and other mods' search-screen buttons sit beside the controls
-
-**Level page**
-- A level opens on its own page instead of GD's: its picture, rating, difficulty, stars, coins, song, downloads and likes, then play, heart, like, comments, add to list, copy the ID and the song's download
-- Below: the description, details, your progress and its scores (top, this week or friends). GD's own page is one tap away
-
-**Your levels and lists (create)**
-- My levels and my lists open as pages of cards with the song, length, object count and whether each is verified or uploaded, a search box, GD's folders, a new level / new list button and your uploaded levels
-
-**Overlays**
-- Searchable settings covering GD's options and the mod's own, including account actions (save, load, refresh login, unlink)
-- Daily chests, quests, achievements, statistics, leaderboards (top 100, friends, global, creators), friends (search players by name or ID, browse your friends, open their profiles) and paths (every path's ranks and rewards; unlock, activate and claim)
-- Account card and a redesigned profile page for any player
-- GD's shops as osu!-style pages; buying goes through GD's own popup, and the shopkeeper still talks
-- A level's comments: newest or top, posting and voting, the writer's profile one tap away
-- GD's popups restyled to match
-
-**Pause and level complete** (off by default: turn on "Lazer pause and results")
-- osu!'s pause menu: continue, retry and practice, your progress and the retry count, music and effects volume, quit, options and other mods' pause buttons
-- An osu!-style results screen when you finish a level, with your attempts, jumps and time, a "new best" badge, GD's rewards and coins, and other mods' end-screen buttons
-
-**Startup and exit**
-- Black loading screen with a spinner, then an animated intro cut to the opening of Dash (the song plays on as the menu's first), with the cursor echoing the song's voice lines as they come; an outro when quitting
-
-**Cursor and sound**
-- osu!'s menu cursor on Windows. It shows exactly when the system cursor would, so it stays out of gameplay and behaves with other mods' menus
-- Hover and click sounds on every control, with their own volume setting
-
-**Updates**
-- Not on the Geode index, so the mod updates itself: on start it checks the version on GitHub's main branch and offers to download and install the new release (Lazer settings > Updates)
-
-## Optional integrations
-
-None of these are required. The matching extras appear when a mod is installed.
-
-| Mod | Adds |
+| Mod | What happens |
 |---|---|
-| Level Thumbnails (`cdc.level_thumbnails`) | Level thumbnails for backgrounds, song select and the level page |
-| Separate Dual Icons (`weebify.separate_dual_icons`) | Player 2 icons on the account card and your profile |
-| Better Progression (`itzkiba.better_progression`) | Level badge and EXP bar |
-| Ventilla (`joseii.ventilla`) | Its live radio as the menu's music, with its options in Settings > Audio |
-| Globed (`dankmeme.globed2`) | A proper "multiplayer" toolbar button |
+| **Eclipse** (`eclipse.eclipse-menu`) | Untouched. Eclipse opens with `TAB` or its floating ball; Synthwave UI forwards unhandled keys to GD, so its shortcut still works, and its overlay draws over the menu normally. |
+| **Geode** | The mods button moves into the dock's external tray. |
+| **Globed** | The multiplayer button moves into the tray. |
+| **Ventilla** (`joseii.ventilla`) | Its radio can replace menu music, and its button moves into the tray. |
+| **Level Thumbnails** | Level art appears in the preview viewport, background and cards. |
+| **Separate Dual Icons** | Player 2 icons appear on the account card and profiles. |
+| **Better Progression** | Level badge and EXP bar appear on profiles. |
+| **Other mods' buttons** | Buttons added to GD's side menus **or** directly to the hidden `main-menu` are rescued into the dock tray and still activate their original menu items. |
 
-[Image Plus](https://github.com/Prevter/ImagePlus) (`prevter.imageplus`, to decode the WebP thumbnails) is required.
+The command palette only calls the menu's existing handlers, so it cannot create a navigation path a mod hasn't already exposed.
 
-## How it works
+## Install
 
-- **`early-load`** is set so the mod can restyle GD's loading screen from its first frame. Nothing else runs early. At that point the mod's own resources aren't loaded yet, so the loading screen is drawn entirely in code.
-- **GD layers run hidden.** The pages drive GD's own layers (LevelInfoLayer, LevelBrowserLayer, RewardsPage, ProfilePage, GJShopLayer, CreatorLayer...) kept hidden and non-interactive, and press their real buttons. GD's logic, networking and saving are never reimplemented.
-- **Networking:** level thumbnails, fetched from the Level Thumbnails community server (`levelthumbs.prevter.me`) and cached on disk, and the update check: `mod.json` and `changelog.md` from this repo's `main` branch, plus the GitHub release when you choose to update. The download is checked to be this mod, at that version, for your platform, GD and Geode, before it replaces the installed one. No accounts, analytics or other requests.
-- **The background blur** captures GD's scene or the level image at a quarter of the screen, blurs it there in two passes and upscales the result. A settled level image keeps its blur instead of redoing it every frame.
-- **Settings:** everything can be switched off. `enabled` turns the whole mod off; the intro and outro, music player, popup restyle, profile restyle, pause and results restyle, background dim, blur, triangles, parallax and cursor each have their own setting.
+1. Install **Geode 6.1.0** and **Image Plus** (`prevter.imageplus`) through Geode.
+2. Download [`johnnycarriere.synthwave-ui.geode`](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest/download/johnnycarriere.synthwave-ui.geode).
+3. Drop it into `geode/mods/`, or use Geode's **Install From File**.
+4. Start Geometry Dash.
+
+The release asset is the **Windows** build. Builds for Android and macOS are produced by the CI workflow (`synthwave-ui` artifact) or locally:
+
+```sh
+export GEODE_SDK=/path/to/geode-sdk
+geode build -p windows      # or -p android64 / android32 / mac-arm
+```
+
+Step-by-step Windows/Android instructions are in [INSTALL.md](INSTALL.md).
+
+### Clean uninstall
+
+Disable *Enable Synthwave UI* (or the whole mod in Geode) to get GD's own menus back, or delete `johnnycarriere.synthwave-ui.geode`. No `Resources/` file, sprite sheet, save file or executable is touched. The game reverts on the next start.
+
+## Settings
+
+| Setting | Effect |
+|---|---|
+| Enable Synthwave UI | Master switch; off leaves GD's own screens untouched |
+| Synthwave backdrop | Grid, sun, horizon glow and pyramids |
+| Top status bar | Header with profile, currencies, clock, FPS, volume and search |
+| Bottom dock | Floating navigation dock, palette slot and mod tray |
+| Quick command palette | Enables `Ctrl+K` and the palette entry points |
+| Restyle popups / profiles | Dark-glass versions of GD's popups and full profile pages |
+| Restyle pause and results | Optional in-level restyle (off by default) |
+| Music player / Ventilla radio | Menu music from your levels or the radio |
+| Background dim / blur / triangles | Tune the backdrop |
+| UI scale | Percent; phones default to 150% |
+| Intro and outro | Startup animation and quit sequence |
+
+Settings marked *next menu load* apply when the menu is rebuilt.
+
+## Safety
+
+- **Runtime only.** No file in GD's `Resources/`, no sprite sheet and no executable is read, written or replaced. Fonts and sounds live in this mod's `resources/` and are declared in `mod.json`.
+- **No `removeAllChildren()` on vanilla layers.** GD's layers keep running underneath, so progress, saving, accounts and other mods behave normally.
+- **No gameplay hooks.** Only menu and UI layers are touched; physics, hitboxes and anti-cheat-sensitive functions are not.
+- **No save or config writes** outside this mod's own Geode settings.
+- **No self-updater.** This fork never downloads or installs upstream releases; update by replacing the `.geode`.
+
+## Known limitations
+
+- The screenshots above are **design previews**, not in-game captures. The UI was compiled, packaged and inspected, but not play-tested inside a running copy of Geometry Dash in this environment.
+- The release asset is Windows-only; Android/macOS must be built from source or taken from CI.
+- The older `.jpg` files in `docs/screenshots/` are from upstream Lazer UI and predate the restyle.
+- Buttons added by other mods long after the menu finishes loading may need a menu reload before they appear in the tray.
 
 ## Source layout
 
 ```
 src/
-  audio/              UI sounds, menu music player, audio analysis (beats, spectrum)
-  levels/             level library, map packs and online lists for song select
-  integrations/       level thumbnails, Ventilla, optional mod integrations
-  settings/           settings content, account actions, GD option mapping
-  ui/core/            shared building blocks: easing, text, rounded boxes, scroll areas, cursor
-  ui/menu/            main menu: logo, button system, background, toolbar, music card, account card
-  ui/overlays/        full-screen pages (level page, comments, paths, shops...), pause, results, popups
-  ui/select/          song select, for saved, map pack and online levels
+  audio/              UI sounds, music player, audio analysis
+  levels/             level library, packs, online lists
+  integrations/       thumbnails and optional mods
+  settings/           settings content and GD option mapping
+  ui/core/            theme, glass boxes, text, dock, synthwave backdrop
+  ui/menu/            main menu: buttons, status bar, background, overlays
+  ui/overlays/        full-screen pages, command palette, pause, results, popups
+  ui/select/          two-column level select
   ui/startup/         loading screen and intro
-  update/             self-updater (GitHub releases)
-tools/                icon font generator, Android install script
+  update/             upstream update code, disabled in this fork
+docs/mockups/         HTML sources for the preview images
+tools/                icon font generator, settings audit, Android install script
 ```
 
 ## Credits
 
-- UI sounds from [osu-resources](https://github.com/ppy/osu-resources) by ppy Pty Ltd, [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), converted to Ogg Vorbis. The outro uses osu!'s "see you next time" line from the same repository; the intro plays GD's own Dash (MDK). This is why the mod must stay free.
-- Bug fixes, the macOS port, and additional features by [souply](https://github.com/souplyy).
+- **Lazer UI** by [Kamol1dn](https://github.com/kamol1dn): this fork is based on v0.7.3 and keeps its structure, hooks and features. All credit for the original design and implementation belongs there.
 - Motion and layout adapted from [osu!](https://github.com/ppy/osu) and [osu-framework](https://github.com/ppy/osu-framework) (MIT).
+- UI sounds from [osu-resources](https://github.com/ppy/osu-resources) by ppy Pty Ltd, [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This is why the mod must stay free.
 - Font: [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL Open Font License).
-- Icons: [Font Awesome Free](https://fontawesome.com/) (solid; icons CC BY 4.0, font SIL OFL).
-- Screenshots of RobTop's levels (song select) from the [Geometry Dash Wiki](https://geometry-dash.fandom.com/) level pages, resized to 640×360. The levels themselves are RobTop Games'.
+- Icons: [Font Awesome Free](https://fontawesome.com/) (icons CC BY 4.0, font SIL OFL).
+- RobTop's level screenshots from the [Geometry Dash Wiki](https://geometry-dash.fandom.com/). Geometry Dash is RobTop Games'.
+
+Not affiliated with or endorsed by RobTop Games, ppy, the Lazer UI project, or the Eclipse Menu team.

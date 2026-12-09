@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.0 (Synthwave UI fork)
+
+- Rebranded as Synthwave UI on its own mod ID; upstream self-updates are disabled and nothing contacts the Lazer UI repository
+- New synthwave palette: deep indigo glass, neon cyan highlights, magenta accents and violet fills, applied across the menus, level select, settings, overlays, popups, level pages and the optional pause/results screens
+- Procedural backdrop: perspective neon grid scrolling to the horizon, magenta sun with retro slits, stars and low-poly pyramid silhouettes, drawn entirely in code with no bundled textures
+- The top bar is now a persistent status HUD: player badge, currency pills, wall clock, session timer, live FPS, music volume and a `Ctrl+F` level search, with a responsive compact mode
+- Floating bottom navigation dock with Icon Kit, Level Editor, Leaderboards, Community and Settings (`[1]`–`[5]`), a touch-friendly Palette slot, and a separated tray for Geode, Globed and other mods' buttons
+- Level select rebuilt into two columns: searchable level list on the left, large preview card on the right with difficulty, title, creator, song, waveform strip, stats and a glowing Play button
+- `Ctrl+K` command palette in the menu and level select, with colour-coded commands, hover and keyboard navigation, a `CTRL K` keycap, command count, `ENTER`/`ESC` hints, and short-screen scaling so every command stays on screen; touch entry points sit in the dock and the level-select footer
+- Buttons other mods attach directly to GD's hidden `main-menu` are rescued into the dock tray instead of disappearing; unhandled keys (including Eclipse's `TAB`) are forwarded to GD
+- `W/S` level navigation, `Ctrl+F` search focus and `Ctrl+K` palette shortcuts
+- New settings for the backdrop, status bar, dock and command palette; all default on and independently switchable
+- Docs, install guide, CI artifact name and metadata updated for the fork
+
 ## v0.7.3
 
 - GD's news is a Lazer page: the toolbar's newspaper opens the posts as cards, newest first, with their pictures, GD's colours and emotes, a "new" mark on the ones you haven't read and a play button on videos. Pictures and link buttons ask before opening your browser

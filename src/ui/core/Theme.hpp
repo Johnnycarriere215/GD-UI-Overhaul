@@ -10,30 +10,46 @@ namespace lazer {
 // osu!'s OverlayColourProvider (Purple scheme, hue 255): colours are HSL
 // with fixed saturation / lightness per role.
 namespace theme {
-    constexpr cocos2d::ccColor4B BACKGROUND4 {48, 46, 56, 255};   // (0.1, 0.20)
-    constexpr cocos2d::ccColor4B BACKGROUND5 {36, 34, 42, 255};   // (0.1, 0.15)
-    constexpr cocos2d::ccColor4B BACKGROUND6 {24, 23, 28, 255};   // (0.1, 0.10)
-    constexpr cocos2d::ccColor4B DARK3 {57, 51, 77, 255};         // (0.2, 0.25)
-    constexpr cocos2d::ccColor4B COLOUR3 {89, 51, 204, 255};      // (0.6, 0.50)
-    constexpr cocos2d::ccColor4B HIGHLIGHT1 {140, 102, 255, 255}; // (1.0, 0.70)
-    constexpr cocos2d::ccColor3B CONTENT1 {255, 255, 255};        // (0.4, 1.00)
-    constexpr cocos2d::ccColor3B CONTENT2 {224, 219, 240};        // (0.4, 0.90)
-    constexpr cocos2d::ccColor3B LIGHT1 {194, 184, 224};          // (0.4, 0.80)
-    constexpr cocos2d::ccColor3B FOREGROUND1 {148, 143, 163};     // (0.1, 0.60)
-    constexpr cocos2d::ccColor4B BACKGROUND1 {97, 92, 112, 255};  // (0.1, 0.40)
-    constexpr cocos2d::ccColor4B BACKGROUND2 {73, 69, 84, 255};   // (0.1, 0.30)
-    constexpr cocos2d::ccColor4B BACKGROUND3 {61, 57, 70, 255};   // (0.1, 0.25)
-    constexpr cocos2d::ccColor4B DARK2 {69, 61, 92, 255};         // (0.2, 0.30)
-    constexpr cocos2d::ccColor4B DARK4 {46, 41, 61, 255};         // (0.2, 0.20)
-    constexpr cocos2d::ccColor4B LIGHT3 {163, 148, 209, 255};     // (0.4, 0.70)
-    constexpr cocos2d::ccColor4B LIGHT4 {102, 77, 178, 255};      // (0.4, 0.50)
+    // Synthwave palette: deep indigo night, glass panels and neon accents.
+    // Kept under the old names so every screen picks the new scheme up at once.
+    constexpr cocos2d::ccColor4B BACKGROUND4 {15, 18, 32, 255};   // glass panel
+    constexpr cocos2d::ccColor4B BACKGROUND5 {10, 11, 22, 255};   // page background
+    constexpr cocos2d::ccColor4B BACKGROUND6 {6, 7, 14, 255};     // deepest background
+    constexpr cocos2d::ccColor4B DARK3 {30, 36, 64, 255};         // raised control
+    constexpr cocos2d::ccColor4B COLOUR3 {124, 58, 237, 255};     // electric violet fill
+    constexpr cocos2d::ccColor4B HIGHLIGHT1 {34, 231, 245, 255};  // neon cyan highlight
+    constexpr cocos2d::ccColor3B CONTENT1 {234, 242, 255};
+    constexpr cocos2d::ccColor3B CONTENT2 {199, 211, 240};
+    constexpr cocos2d::ccColor3B LIGHT1 {160, 180, 220};
+    constexpr cocos2d::ccColor3B FOREGROUND1 {122, 134, 170};
+    constexpr cocos2d::ccColor4B BACKGROUND1 {70, 80, 115, 255};
+    constexpr cocos2d::ccColor4B BACKGROUND2 {52, 60, 90, 255};
+    constexpr cocos2d::ccColor4B BACKGROUND3 {40, 47, 74, 255};
+    constexpr cocos2d::ccColor4B DARK2 {28, 34, 58, 255};
+    constexpr cocos2d::ccColor4B DARK4 {20, 24, 42, 255};
+    constexpr cocos2d::ccColor4B LIGHT3 {190, 160, 255, 255};
+    constexpr cocos2d::ccColor4B LIGHT4 {124, 92, 220, 255};
     // Colour4.Darken(x) divides by 1 + x.
-    constexpr cocos2d::ccColor4B BACKGROUND4_DARK {44, 42, 51, 255}; // Background4.Darken(0.1): form controls
-    constexpr cocos2d::ccColor4B HIGHLIGHT1_DARK {127, 93, 232, 255}; // Highlight1.Darken(0.1)
-    // OsuColour.Orange1 / Red1 / Pink3 (SettingsNote warning / critical, DangerousButtonColour).
-    constexpr cocos2d::ccColor4B ORANGE1 {255, 217, 102, 255};
-    constexpr cocos2d::ccColor4B RED1 {255, 102, 102, 255};
-    constexpr cocos2d::ccColor4B PINK3 {204, 51, 120, 255};
+    constexpr cocos2d::ccColor4B BACKGROUND4_DARK {12, 15, 27, 255}; // form controls
+    constexpr cocos2d::ccColor4B HIGHLIGHT1_DARK {24, 190, 205, 255};
+    constexpr cocos2d::ccColor4B ORANGE1 {255, 200, 87, 255};
+    constexpr cocos2d::ccColor4B RED1 {255, 77, 109, 255};
+    constexpr cocos2d::ccColor4B PINK3 {255, 63, 164, 255};
+
+    // Synthwave-specific tokens.
+    constexpr cocos2d::ccColor4B GLASS {15, 18, 32, 217};
+    constexpr cocos2d::ccColor4B GLASS_ELEVATED {22, 27, 46, 232};
+    constexpr cocos2d::ccColor4B GLASS_DEEP {9, 11, 22, 240};
+    constexpr cocos2d::ccColor4B GLASS_BORDER {129, 222, 255, 64};
+    constexpr cocos2d::ccColor4B NEON_CYAN {34, 231, 245, 255};
+    constexpr cocos2d::ccColor4B NEON_MAGENTA {255, 63, 164, 255};
+    constexpr cocos2d::ccColor4B NEON_VIOLET {124, 58, 237, 255};
+    constexpr cocos2d::ccColor4B NEON_GREEN {57, 255, 154, 255};
+    constexpr cocos2d::ccColor3B TEXT {234, 242, 255};
+    constexpr cocos2d::ccColor3B MUTED {138, 148, 184};
+    constexpr cocos2d::ccColor4B GRID {34, 231, 245, 64};
+
+    inline cocos2d::ccColor4B withAlpha(cocos2d::ccColor4B c, GLubyte a) { c.a = a; return c; }
 
     inline cocos2d::ccColor3B rgb(cocos2d::ccColor4B c) { return {c.r, c.g, c.b}; }
 
@@ -95,6 +111,10 @@ inline float unitScale() {
 // Set while a full overlay (settings, etc.) is open, so the menu underneath
 // stops reacting to hover. Touches are already swallowed by the overlay.
 inline bool g_overlayOpen = false;
+
+// A screen outside the menu asks the next menu to open the icon kit once it
+// is built (the level select's palette does this).
+inline bool g_pendingGarage = false;
 
 // A GD popup (or another mod's) is open over the current scene: the daily page,
 // gauntlets, alerts. Their touch priority doesn't cover our menu's own

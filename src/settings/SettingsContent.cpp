@@ -139,14 +139,8 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
 
     // --- General ---
     overlay->beginSection("General", icon::GEAR);
-    overlay->addSubsection("Updates");
-    modToggle("Check for updates on start", "check-updates",
-              "Lazer UI isn't on the Geode index: it checks GitHub for new versions and offers to install them.");
-    overlay->addRow(FormButtonRow::create(fmt::format("Check for updates ({})", mod->getVersion().toVString()), w, k,
-                                      [] { updater::checkManually(); }));
-
     overlay->addSubsection("Mods");
-    overlay->addRow(FormButtonRow::create("All Lazer UI settings", w, k, [mod] { openSettingsPopup(mod); }));
+    overlay->addRow(FormButtonRow::create("All Synthwave UI settings", w, k, [mod] { openSettingsPopup(mod); }));
     overlay->addRow(FormButtonRow::create("Geode mods", w, k, [] { openModsList(); }));
 
     // --- Appearance (osu!'s "Skin") ---
@@ -158,6 +152,17 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
     modToggle("Main menu bottom text", "menu-bottom-text", "The line along the bottom of the main menu.");
 
     overlay->addSubsection("Background");
+    untilReload(modToggle("Synthwave backdrop", "synthwave-background",
+              "Neon perspective grid, horizon glow and pyramid silhouettes behind the menus."),
+              "synthwave-background", NEXT_MENU);
+    untilReload(modToggle("Top status bar", "status-bar",
+              "The translucent header with profile, currencies, clock, FPS and mod buttons."),
+              "status-bar", NEXT_MENU);
+    untilReload(modToggle("Bottom dock", "bottom-dock",
+              "The floating navigation dock at the bottom of the menu and level select."),
+              "bottom-dock", NEXT_MENU);
+    modToggle("Quick command palette", "command-palette",
+              "Open a searchable command list with Ctrl+K.");
     modSlider("Background dim", "background-dim",
               [](double v) { return float(v / 100); }, [](float v) { return std::round(v * 100); }, percent,
               [background](float v) { if (background) background->setDim(v); });

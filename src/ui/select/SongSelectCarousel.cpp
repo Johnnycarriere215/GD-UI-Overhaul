@@ -18,7 +18,7 @@ SongSelect::Panel& SongSelect::makePanel(size_t visibleIndex) {
     float k = m_k;
     levels::resolve(m_entries[m_visible[visibleIndex]]); // coins for the info row
     auto const& e = m_entries[m_visible[visibleIndex]];
-    float pw = m_rightW + 60 * k, ph = rowHeight(visibleIndex);
+    float pw = m_rightW - 44 * k, ph = rowHeight(visibleIndex);
     // Pack mode: a pack's header row (osu!'s set panel), or one of its levels,
     // a shorter row (PanelBeatmap) under the open header.
     bool header = e.packHeader;
@@ -297,7 +297,7 @@ void SongSelect::updateCarousel(float dt) {
             middle = (m_scroll + halfH - m_panelH / 2) / step;
         }
         auto mouse = geode::cocos::getMousePos();
-        float colLeft = m_win.width - m_rightW;
+        float colLeft = 22 * k;
 
         // Missing panels, a few per frame, from the middle of the view outwards.
         std::vector<int> missing;
@@ -336,7 +336,9 @@ void SongSelect::updateCarousel(float dt) {
             float active = p.active.get();
             // The idle dance only moves what's drawn: hit tests below undo it.
             p.dance = danceAt(m_hasSelection ? std::abs(float(i) - float(m_selected)) : std::abs(float(i) - middle), selected);
-            p.root->setPosition({colLeft + offset + rest * (1 - active) - active * ACTIVE_X * k + p.dance, y});
+            // The list is on the left now: the selection nudges right, and a
+            // collapsed pack sits back towards the left edge.
+            p.root->setPosition({colLeft + offset - rest * (1 - active) + active * ACTIVE_X * k + p.dance, y});
             bool hovered = !m_dragging && !g_overlayOpen && mouse.y > m_carouselBottom && mouse.y < m_carouselTop
                 && containsWorld(p.root, {mouse.x + p.dance, mouse.y});
             if (hovered != p.hovered) {
@@ -511,7 +513,7 @@ void SongSelect::updateScrollbar(float dt) {
     m_barWidth.update(dt);
     m_barPull.update(dt);
     float width = SCROLLBAR_WIDTH * k * m_barWidth.get();
-    float right = m_win.width - SCROLLBAR_MARGIN * k + m_barPull.get();
+    float right = 22 * k + m_rightW - 22 * k - SCROLLBAR_MARGIN * k + m_barPull.get();
     m_bar->setContentSize({width, m_barLength});
     m_bar->setRadius(width / 2);
     m_bar->setPosition({right, m_barY});
@@ -557,7 +559,8 @@ void SongSelect::updateScrollbar(float dt) {
 
 bool SongSelect::scrollbarHit(CCPoint world) const {
     if (!m_bar->isVisible()) return false;
-    return world.x > m_win.width - SCROLLBAR_HIT_WIDTH * m_k
+    float barRight = m_rightW - SCROLLBAR_MARGIN * m_k;
+    return world.x > barRight - SCROLLBAR_HIT_WIDTH * m_k && world.x < barRight + 4 * m_k
         && world.y > m_carouselBottom && world.y < m_carouselTop;
 }
 
@@ -600,7 +603,7 @@ std::string SongSelect::scrollbarText() const {
 // touch's x pulls the bar sideways.
 void SongSelect::dragScrollbar(CCPoint touch) {
     float k = m_k;
-    float dx = touch.x - (m_win.width - SCROLLBAR_MARGIN * k - SCROLLBAR_WIDTH * k / 2);
+    float dx = touch.x - (m_rightW - SCROLLBAR_MARGIN * k - SCROLLBAR_WIDTH * k / 2);
     float max = SCROLLBAR_PULL_MAX * k;
     m_barPull.set(std::clamp(dx * SCROLLBAR_PULL_FOLLOW, -max, 0.f));
 

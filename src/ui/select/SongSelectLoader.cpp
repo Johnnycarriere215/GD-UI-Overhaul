@@ -476,7 +476,7 @@ void SongSelect::updateLoader(float dt) {
                 m_loaderFill = nullptr;
                 m_uiRoots.clear();
                 m_baseOpacity.clear();
-                m_wedge->setPositionX(0);
+                m_wedge->setPositionX(m_win.width - m_leftW - 20 * m_k);
                 m_carousel->setPositionX(0);
                 m_background->setDim(BACKGROUND_DIM);
                 m_starting = false;
@@ -507,9 +507,9 @@ void SongSelect::updateLoader(float dt) {
     for (auto root : m_uiRoots) {
         if (root != m_loader) setTreeOpacity(root, ui);
     }
-    // Song select's sides slide away as they fade.
-    m_wedge->setPositionX(-60 * m_k * (1 - ui));
-    m_carousel->setPositionX(100 * m_k * (1 - ui));
+    // Song select's sides slide away as they fade (the list left, the preview right).
+    m_wedge->setPositionX(m_win.width - m_leftW - 20 * m_k + 60 * m_k * (1 - ui));
+    m_carousel->setPositionX(-100 * m_k * (1 - ui));
 
     if (m_loader) {
         m_loader->setScale(m_loaderScale.get());

@@ -2,6 +2,7 @@
 
 #include "../core/Tilt.hpp"
 #include "../core/Triangles.hpp"
+#include "../core/SynthwaveBackdrop.hpp"
 
 #include <Geode/utils/cocos.hpp>
 #include <algorithm>
@@ -88,9 +89,9 @@ CCGLProgram* MenuBackground::blurProgram() {
     return p;
 }
 
-MenuBackground* MenuBackground::create(CCNode* source, float dim, bool blur, bool triangles) {
+MenuBackground* MenuBackground::create(CCNode* source, float dim, bool blur, bool triangles, bool synthwave) {
     auto ret = new MenuBackground();
-    if (ret->init(source, dim, blur, triangles)) {
+    if (ret->init(source, dim, blur, triangles, synthwave)) {
         ret->autorelease();
         return ret;
     }
@@ -98,11 +99,17 @@ MenuBackground* MenuBackground::create(CCNode* source, float dim, bool blur, boo
     return nullptr;
 }
 
-bool MenuBackground::init(CCNode* source, float dim, bool blur, bool triangles) {
+bool MenuBackground::init(CCNode* source, float dim, bool blur, bool triangles, bool synthwave) {
     if (!CCNode::init()) return false;
     auto win = CCDirector::sharedDirector()->getWinSize();
     this->setContentSize(win);
     m_source = source;
+
+    // The synthwave sky sits at the very back; the blurred scene or level art
+    // is drawn faintly on top of it as ambience, not as the background itself.
+    if (synthwave) {
+        this->addChild(SynthwaveBackdrop::create(), -3);
+    }
 
     if (blur && source) {
         float pxPerPoint = CCEGLView::sharedOpenGLView()->getScaleX();
@@ -155,7 +162,8 @@ bool MenuBackground::init(CCNode* source, float dim, bool blur, bool triangles) 
 
     // Level images. Without blur they're drawn directly (and move with the
     // parallax); with blur they're only drawn into the render texture.
-    m_images = CCNode::create();
+    m_images = CCNodeRGBA::create();
+    m_images->setCascadeOpacityEnabled(true);
     m_images->setContentSize(win);
     m_images->setAnchorPoint({0.5f, 0.5f});
     m_images->setPosition(win / 2);
@@ -166,6 +174,13 @@ bool MenuBackground::init(CCNode* source, float dim, bool blur, bool triangles) 
     m_dim->setContentSize(win);
     this->addChild(m_dim, 1);
     setDim(dim);
+
+    if (synthwave) {
+        // Let the grid read through the art instead of being covered by it.
+        if (m_blurred) m_blurred->setOpacity(105);
+        m_images->setOpacity(120);
+        setDim(dim * 0.7f);
+    }
 
     if (triangles) {
         float k = win.height / 768.f;

@@ -4,6 +4,7 @@
 #include "../../audio/Sfx.hpp"
 #include "../core/MenuCursor.hpp"
 #include "../core/Theme.hpp"
+#include "../overlays/CommandPalette.hpp"
 #include "../overlays/Dialog.hpp"
 #include "../overlays/VolumeOverlay.hpp"
 
@@ -62,7 +63,9 @@ void SongSelect::update(float dt) {
             cursorSay(NO_RESULTS_CURSOR[pickLine(m_query + "!", NO_RESULTS_CURSOR.size())]);
         }
     }
-    m_wedge->setPositionX(-24 * m_k * (1.f - m_wedgeAlpha.get()));
+    // The preview card lives in the right column now; animate from a little to
+    // the right of its resting place, never back to x=0.
+    m_wedge->setPositionX(m_win.width - m_leftW - 20 * m_k + 24 * m_k * (1.f - m_wedgeAlpha.get()));
 
     if (m_previewDelay >= 0) {
         m_previewDelay -= ms;
@@ -209,7 +212,7 @@ void SongSelect::ccTouchMoved(CCTouch* touch, CCEvent*) {
         m_touchLast = loc;
         return;
     }
-    bool inCarousel = m_touchStart.x > m_win.width - m_rightW && m_touchStart.y > m_carouselBottom && m_touchStart.y < m_carouselTop;
+    bool inCarousel = m_touchStart.x < m_rightW + 10 * m_k && m_touchStart.y > m_carouselBottom && m_touchStart.y < m_carouselTop;
     if (!m_dragging && inCarousel && !m_pressed && std::abs(loc.y - m_touchStart.y) > 8 * m_k) m_dragging = true;
     if (m_dragging) m_scrollTarget += loc.y - m_touchLast.y;
     m_touchLast = loc;
@@ -284,7 +287,7 @@ bool SongSelect::scrollWheel(float y, float) {
     // list) scrolls its own list: the carousel under it stays put.
     if (m_starting || Dialog::isOpen() || g_overlayOpen || popupOnTop()) return false;
     // Left side: the level details; right side: the carousel.
-    if (geode::cocos::getMousePos().x < m_win.width - m_rightW) {
+    if (geode::cocos::getMousePos().x < m_rightW + 10 * m_k) {
         return m_details && m_details->scrollWheel(y, 0);
     }
     // Positive = down; one notch moves about one and a half panels.
@@ -296,6 +299,21 @@ bool SongSelect::scrollWheel(float y, float) {
 
 void SongSelect::keyDown(enumKeyCodes key, double timestamp) {
     m_idleMs = 0;
+    // The command palette owns the keyboard while it's up.
+    if (m_palette && m_palette->isOpen()) {
+        m_palette->handleKey(key);
+        return;
+    }
+    bool ctrl = CCKeyboardDispatcher::get()->getControlKeyPressed();
+    bool covered = g_overlayOpen || Dialog::isOpen();
+    if (m_palette && ctrl && key == KEY_K && !covered) {
+        m_palette->open();
+        return;
+    }
+    if (ctrl && key == KEY_F && m_search && !covered) {
+        m_search->focus();
+        return;
+    }
     // A dialog or an overlay (the comments page) has the keys. Neither hears
     // the keyboard itself, only back presses: Escape still goes on as one
     // (CCLayer::keyDown), which reaches whichever of them is on top.
@@ -324,9 +342,11 @@ void SongSelect::keyDown(enumKeyCodes key, double timestamp) {
     };
     switch (key) {
         case KEY_Up:
+        case KEY_W:
             if (m_selected > 0) step(m_selected - 1);
             break;
         case KEY_Down:
+        case KEY_S:
             if (m_selected + 1 < m_visible.size()) step(m_selected + 1);
             break;
         case KEY_Enter:

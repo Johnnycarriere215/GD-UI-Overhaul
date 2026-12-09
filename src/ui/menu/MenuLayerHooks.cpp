@@ -6,7 +6,6 @@
 
 #include "../../audio/Sfx.hpp"
 #include "../../integrations/LevelThumbnails.hpp"
-#include "../../update/Updater.hpp"
 #include "../core/Quips.hpp"
 #include "../core/Text.hpp"
 #include "../core/Theme.hpp"
@@ -49,8 +48,6 @@ bool LazerMenuLayer::init() {
     if (intro) lazer::MusicPlayer::get().holdForIntro();
 
     if (!MenuLayer::init()) return false;
-    // Not on the Geode index: look for updates on GitHub (even with the Lazer menu off).
-    lazer::updater::onMenu(this, intro ? 4.f : 1.f);
     g_newLevelFlow = false;
     // Back at the menu: gameplay no longer returns to song select.
     lazer::SongSelect::returnsHere() = false;
@@ -82,28 +79,28 @@ bool LazerMenuLayer::init() {
         return [this, state] { if (m_fields->buttons) m_fields->buttons->setState(state); };
     };
 
-    constexpr ccColor3B PLAY_SUB {94, 63, 186};
-    constexpr ccColor3B CREATE_SUB {220, 160, 0};
-    constexpr ccColor3B BROWSE_SUB {140, 180, 0};
+    constexpr ccColor3B PLAY_SUB {58, 26, 110};
+    constexpr ccColor3B CREATE_SUB {128, 34, 86};
+    constexpr ccColor3B BROWSE_SUB {22, 96, 116};
     auto defaultSound = lazer::sfx::sound::MENU_DEFAULT_SELECT;
 
     std::vector<ButtonSystem::ButtonDef> defs {
-        {"settings", icon::GEAR, {85, 85, 85}, [this] { this->toggleSettings(); }, false, defaultSound, State::TopLevel, true},
+        {"settings", icon::GEAR, {40, 46, 74}, [this] { this->toggleSettings(); }, false, defaultSound, State::TopLevel, true},
 
-        {"play", icon::PLAY, {102, 68, 204}, open(State::Play), false, lazer::sfx::sound::MENU_PLAY_SELECT},
-        {"create", icon::PEN, {238, 170, 0}, [this] {
+        {"play", icon::PLAY, {124, 58, 237}, open(State::Play), false, lazer::sfx::sound::MENU_PLAY_SELECT},
+        {"create", icon::PEN, {255, 63, 164}, [this] {
             lazer::quips::say("create", 0.2f);
             if (m_fields->buttons) m_fields->buttons->setState(State::Create);
         }, false, lazer::sfx::sound::MENU_PLAY_SELECT},
-        {"browse", icon::COMPASS, {165, 204, 0}, [this] {
+        {"browse", icon::COMPASS, {34, 160, 190}, [this] {
             lazer::quips::say("browse", 0.2f);
             if (m_fields->buttons) m_fields->buttons->setState(State::Browse);
         }, false},
-        {"icons", icon::SHIRT, {0, 160, 200}, leave(State::TopLevel, [this] {
+        {"icons", icon::SHIRT, {34, 231, 245}, leave(State::TopLevel, [this] {
             lazer::quips::say("icons", 0.5f);
             this->onGarage(nullptr);
         })},
-        {"exit", icon::CIRCLE_XMARK, {238, 51, 153}, [this] { this->onQuit(this); }, false},
+        {"exit", icon::CIRCLE_XMARK, {200, 40, 90}, [this] { this->onQuit(this); }, false},
 
         // play: everything you can play right away
         // Song select, one per kind of level: RobTop's levels and your saved ones in one list.
@@ -178,6 +175,11 @@ bool LazerMenuLayer::init() {
             || (m_fields->account && m_fields->account->isOpen());
     });
 
+    // The status bar stays up in every menu state (it is the HUD, not a submenu bar).
+    toolbar->setSearch([this] {
+        showScene(lazer::SongSelect::onlineScene(lazer::browse::searchRequest("")));
+    });
+
     toolbar->addLeft({lazer::makeIcon(icon::GEAR, 1), "settings", [this] { this->toggleSettings(); }});
     // Home closes whatever is open (like osu!'s CloseAllOverlays); with nothing open, back one menu.
     toolbar->addLeft({lazer::makeIcon(icon::HOUSE, 1), "home", [this, buttons] {
@@ -196,13 +198,14 @@ bool LazerMenuLayer::init() {
         showScene(lazer::SongSelect::scene(lazer::levels::Kind::MapPacks));
     }});
 
-    buttons->setStateCallback([toolbar](ButtonSystem::State state) {
+    bool statusBar = mod->getSettingValue<bool>("status-bar");
+    buttons->setStateCallback([toolbar, statusBar](ButtonSystem::State state) {
         // Back in a menu: nothing left to restore on the next menu load.
         if (state != ButtonSystem::State::EnteringMode) g_returnState = ButtonSystem::State::Initial;
-        // osu! shows the toolbar once the logo lands in the button bar.
-        if (state == ButtonSystem::State::Initial) toolbar->hide();
-        else toolbar->show();
+        // The status bar is permanent in the synthwave HUD, unless it's switched off.
+        if (statusBar) toolbar->show();
     });
+    if (statusBar) toolbar->show();
 
     // Song ticker at the top right, under the toolbar.
     auto win = CCDirector::sharedDirector()->getWinSize();
@@ -212,13 +215,61 @@ bool LazerMenuLayer::init() {
     this->addChild(ticker, 12);
     m_fields->ticker = ticker;
 
-    // A word to the testers along the bottom edge (osu!'s development build notice).
-    auto notice = lazer::makeText("You're one of few valuable testers, expect rare crashes", lazer::Weight::Regular, 16 * k);
-    notice->setColor({255, 255, 255});
-    notice->setOpacity(190);
-    notice->setPosition({win.width / 2, 12 * k});
-    notice->setID("tester-notice"_spr);
-    this->addChild(notice, 12);
+    // The floating navigation dock: the five hotkey slots, plus a tray for
+    // other mods' buttons so they stay visible and clickable in one place.
+    if (mod->getSettingValue<bool>("bottom-dock")) {
+        auto dock = lazer::BottomDock::create(k);
+        dock->setID("bottom-dock"_spr);
+        this->addChild(dock, 21);
+        dock->add({lazer::makeIcon(icon::SHIRT, 1), "ICON KIT", "1", [this] { this->onGarage(nullptr); }});
+        dock->add({lazer::makeIcon(icon::PEN, 1), "LEVEL EDITOR", "2", [this] {
+            g_returnState = m_fields->buttons ? m_fields->buttons->getState() : ButtonSystem::State::TopLevel;
+            creatorAction(&CreatorLayer::onMyLevels);
+        }});
+        dock->add({lazer::makeIcon(icon::RANKING_STAR, 1), "LEADERBOARDS", "3", [this] {
+            this->toggleLeaderboards();
+        }});
+        dock->add({lazer::makeIcon(icon::GLOBE, 1), "COMMUNITY", "4", [this] {
+            showScene(lazer::SongSelect::onlineScene(lazer::browse::searchRequest("")));
+        }});
+        dock->add({lazer::makeIcon(icon::GEAR, 1), "SETTINGS", "5", [this] { this->toggleSettings(); }});
+        // Touch entry point for the palette: phones have no Ctrl+K.
+        if (mod->getSettingValue<bool>("command-palette")) {
+            dock->add({lazer::makeIcon(icon::KEYBOARD, 1), "PALETTE", "", [this] {
+                if (m_fields->palette) m_fields->palette->open();
+            }});
+        }
+        m_fields->dock = dock;
+        dock->show();
+    }
+
+    // Ctrl+K: the quick command palette over the menu.
+    if (mod->getSettingValue<bool>("command-palette")) {
+        auto palette = lazer::CommandPalette::create({
+            {icon::CUBE, "Play classic levels", "LEVEL SELECT", [] {
+                showScene(lazer::SongSelect::scene(lazer::levels::Kind::Classic));
+            }},
+            {icon::RUNNING, "Play platformer levels", "LEVEL SELECT", [] {
+                showScene(lazer::SongSelect::scene(lazer::levels::Kind::Platformer));
+            }, lazer::CommandPalette::Tone::Magenta},
+            {icon::CALENDAR_DAY, "Today's daily level", "DAILY", [] {
+                showScene(lazer::SongSelect::timelyScene(GJTimedLevelType::Daily));
+            }, lazer::CommandPalette::Tone::Green},
+            {icon::GLOBE, "Search levels online", "COMMUNITY", [] {
+                showScene(lazer::SongSelect::onlineScene(lazer::browse::searchRequest("")));
+            }},
+            {icon::SHIRT, "Open the icon kit", "GARAGE", [this] { this->onGarage(nullptr); }, lazer::CommandPalette::Tone::Violet},
+            {icon::PEN, "My levels and lists", "CREATE", [this] {
+                g_returnState = m_fields->buttons ? m_fields->buttons->getState() : ButtonSystem::State::TopLevel;
+                creatorAction(&CreatorLayer::onMyLevels);
+            }, lazer::CommandPalette::Tone::Magenta},
+            {icon::RANKING_STAR, "Leaderboards", "OVERLAY", [this] { this->toggleLeaderboards(); }, lazer::CommandPalette::Tone::Green},
+            {icon::GEAR, "Settings", "OVERLAY", [this] { this->toggleSettings(); }, lazer::CommandPalette::Tone::Violet},
+        });
+        palette->setID("command-palette"_spr);
+        this->addChild(palette, 2000);
+        m_fields->palette = palette;
+    }
 
     // Follow the music: new song -> ticker + that level's thumbnail as the background.
     this->addChild(lazer::MusicListener::create([this](auto track, auto) { this->onTrackChanged(track); }));
@@ -233,6 +284,15 @@ bool LazerMenuLayer::init() {
     if (g_returnState != ButtonSystem::State::Initial) {
         buttons->resume(g_returnState);
         g_returnState = ButtonSystem::State::Initial;
+    }
+
+    // Another screen asked for the icon kit (the level select's palette).
+    if (lazer::g_pendingGarage) {
+        lazer::g_pendingGarage = false;
+        Ref<MenuLayer> self = this;
+        Loader::get()->queueInMainThread([self] {
+            if (auto layer = static_cast<LazerMenuLayer*>(self.data())) layer->onGarage(nullptr);
+        });
     }
 
     if (intro) {
@@ -260,7 +320,8 @@ void LazerMenuLayer::setupBackground() {
         source,
         mod->getSettingValue<int64_t>("background-dim") / 100.f,
         mod->getSettingValue<bool>("background-blur"),
-        mod->getSettingValue<bool>("background-triangles")
+        mod->getSettingValue<bool>("background-triangles"),
+        mod->getSettingValue<bool>("synthwave-background")
     );
     bg->setID("background"_spr);
     // Beat flashes at the screen edges, over the background.

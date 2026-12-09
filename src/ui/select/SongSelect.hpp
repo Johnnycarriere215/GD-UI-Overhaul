@@ -24,6 +24,7 @@
 namespace lazer {
 
 class MenuBackground;
+class CommandPalette;
 
 // Play -> classic / platformer: every level of that kind you can play in one list,
 // RobTop's and your saved ones, after osu!'s song select
@@ -382,6 +383,7 @@ protected:
 
 
     MenuBackground* m_background = nullptr;
+    CommandPalette* m_palette = nullptr;
     cocos2d::CCNode* m_carousel = nullptr;
     std::map<size_t, Panel> m_panels; // by visible index
     float m_scroll = 0, m_scrollTarget = 0;

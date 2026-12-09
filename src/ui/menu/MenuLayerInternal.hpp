@@ -6,6 +6,7 @@
 #include "../overlays/FriendsOverlay.hpp"
 #include "../../audio/MusicPlayer.hpp"
 #include "../overlays/AchievementsOverlay.hpp"
+#include "../overlays/CommandPalette.hpp"
 #include "../overlays/LeaderboardsOverlay.hpp"
 #include "../overlays/NewsOverlay.hpp"
 #include "../overlays/PathsOverlay.hpp"
@@ -14,6 +15,7 @@
 #include "../overlays/StatsOverlay.hpp"
 #include "AccountPanel.hpp"
 #include "ButtonSystem.hpp"
+#include "../core/BottomDock.hpp"
 #include "MenuBackground.hpp"
 #include "NowPlayingOverlay.hpp"
 #include "SongTicker.hpp"
@@ -66,6 +68,8 @@ class $modify(LazerMenuLayer, MenuLayer) {
     struct Fields {
         ButtonSystem* buttons = nullptr;
         lazer::Toolbar* toolbar = nullptr;
+        lazer::BottomDock* dock = nullptr;
+        lazer::CommandPalette* palette = nullptr;
         lazer::MenuBackground* background = nullptr;
         lazer::SettingsOverlay* settings = nullptr;
         lazer::QuestsOverlay* quests = nullptr;
@@ -79,6 +83,9 @@ class $modify(LazerMenuLayer, MenuLayer) {
         lazer::AccountPanel* account = nullptr;
         lazer::SongTicker* ticker = nullptr;
         cocos2d::CCNode* newsDot = nullptr; // on the toolbar's news button: GD has unread news
+        // Mod buttons already moved to the toolbar/dock, so a second sweep of
+        // the hidden menus can't add the same button twice.
+        std::vector<cocos2d::CCMenuItem*> claimedButtons;
         int backgroundRequest = 0; // newest thumbnail request; older results are dropped
     };
 

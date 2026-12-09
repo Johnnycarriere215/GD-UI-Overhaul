@@ -12,6 +12,7 @@
 #include "../core/Text.hpp"
 #include "../core/Theme.hpp"
 #include "../overlays/Dialog.hpp"
+#include "../select/SongSelect.hpp"
 #include "../startup/IntroSequence.hpp"
 
 #include <Geode/Geode.hpp>
@@ -183,8 +184,35 @@ bool LazerMenuLayer::lazerBack() {
 // GD's Enter and Space open its level select. Here they press the logo, like osu!'s Select.
 void LazerMenuLayer::keyDown(enumKeyCodes key, double timestamp) {
     auto& f = m_fields;
+    // The command palette takes every key while it's open (its search box
+    // receives the printable ones on its own).
+    if (f->palette && f->palette->isOpen()) {
+        f->palette->handleKey(key);
+        return;
+    }
+    // Never stack the palette over another overlay or the intro.
+    bool covered = lazer::menuBlocked() || this->getChildByID("intro"_spr) != nullptr;
+    if (f->palette && !covered && CCKeyboardDispatcher::get()->getControlKeyPressed() && key == KEY_K) {
+        f->palette->open();
+        return;
+    }
     // Typing in the friends page's search box: Enter searches.
     if (f->friends && f->friends->handleKey(key)) return;
+
+    // Status-bar and dock hotkeys, as long as nothing is covering the menu.
+    if (!covered && !lazer::Dialog::isOpen()) {
+        bool ctrl = CCKeyboardDispatcher::get()->getControlKeyPressed();
+        if (ctrl && key == KEY_F) {
+            CCDirector::get()->replaceScene(CCTransitionFade::create(
+                0.5f, lazer::SongSelect::onlineScene(lazer::browse::searchRequest(""))));
+            return;
+        }
+        if (!ctrl && key >= KEY_One && key <= KEY_Five && f->dock) {
+            f->dock->press(static_cast<size_t>(key - KEY_One));
+            return;
+        }
+    }
+
     bool select = key == KEY_Enter || key == KEY_NumEnter || key == KEY_Space;
     if (!f->buttons || !select) return MenuLayer::keyDown(key, timestamp);
     auto intro = typeinfo_cast<lazer::IntroSequence*>(this->getChildByID("intro"_spr));

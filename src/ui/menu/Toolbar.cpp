@@ -14,11 +14,14 @@ namespace lazer {
 
 namespace {
     // Toolbar.cs / ToolbarButton.cs, in osu!'s 768px-tall units.
-    constexpr float TOOLBAR_HEIGHT = 40.f;
+    constexpr float TOOLBAR_HEIGHT = 46.f;
     constexpr float TRANSITION = 500.f;
-    constexpr ccColor4B BG {26, 26, 26, 255};          // OsuColour.Gray(0.1f)
-    constexpr ccColor4B HOVER {80, 80, 80, 180};       // OsuColour.Gray(80).Opacity(180)
-    constexpr ccColor4B TOOLTIP_BG {20, 20, 20, 235};
+    constexpr ccColor4B BG {15, 18, 32, 226};          // dark glass
+    constexpr ccColor4B HOVER {34, 231, 245, 46};      // neon cyan wash
+    constexpr ccColor4B TOOLTIP_BG {9, 11, 22, 240};
+    constexpr ccColor4B NEON {34, 231, 245, 160};
+    constexpr ccColor4B PILL_BG {22, 27, 46, 220};
+    constexpr ccColor4B PILL_EDGE {129, 222, 255, 46};
 
     GLubyte toByte(float a) { return static_cast<GLubyte>(std::clamp(a, 0.f, 1.f) * 255.f); }
 
@@ -215,18 +218,91 @@ bool Toolbar::init() {
     bg->setContentSize({win.width, m_height});
     m_content->addChild(bg, 0);
 
-    m_clock = makeText("00:00:00", Weight::SemiBold, m_height * 0.42f);
+    // Neon rule along the bottom edge of the glass.
+    auto rule = CCLayerColor::create(NEON);
+    rule->setContentSize({win.width, 1.f});
+    m_content->addChild(rule, 1);
+
+    // Currency pills, left of the search bar.
+    m_stats = CCNode::create();
+    constexpr char const* STAT_KEYS[5] {"6", "8", "12", "29", "14"};
+    constexpr char const* STAT_ICONS[5] {icon::STAR, icon::COINS, icon::CIRCLE_NOTCH, icon::GEM, icon::BOLT};
+    float pillW = m_height * 1.55f;
+    float pillH = m_height * 0.44f;
+    float gap = m_height * 0.12f;
+    for (int i = 0; i < 5; i++) {
+        auto holder = CCNode::create();
+        holder->setContentSize({pillW, pillH});
+        holder->setPosition({i * (pillW + gap), 0});
+        auto pill = RoundedBox::create({pillW, pillH}, pillH / 2, PILL_BG);
+        pill->setBorder(1.f, PILL_EDGE);
+        pill->setPosition({pillW / 2, pillH / 2});
+        holder->addChild(pill);
+        auto glyph = makeIcon(STAT_ICONS[i], pillH * 0.5f);
+        glyph->setColor(theme::rgb(theme::NEON_CYAN));
+        glyph->setPosition({pillH * 0.55f, pillH / 2});
+        holder->addChild(glyph, 1);
+        auto label = makeText("0", Weight::SemiBold, pillH * 0.5f);
+        label->setAnchorPoint({0, 0.5f});
+        label->setPosition({pillH * 0.95f, pillH / 2});
+        holder->addChild(label, 1);
+        m_stats->addChild(holder);
+        m_pills[i] = {holder, label, STAT_KEYS[i]};
+    }
+    m_stats->setContentSize({5 * pillW + 4 * gap, pillH});
+    m_content->addChild(m_stats, 1);
+
+    m_clock = makeText("00:00:00", Weight::SemiBold, m_height * 0.38f);
     m_clock->setAnchorPoint({1, 0.5f});
+    m_clock->setColor(theme::rgb(theme::NEON_CYAN));
     m_content->addChild(m_clock, 1);
-    m_running = makeText("running 00:00:00", Weight::Regular, m_height * 0.26f);
+    m_running = makeText("running 00:00:00", Weight::Regular, m_height * 0.24f);
     m_running->setAnchorPoint({1, 0.5f});
-    m_running->setColor({255, 102, 170});
+    m_running->setColor({255, 63, 164});
     m_content->addChild(m_running, 1);
+
+    m_fps = makeText("60 FPS", Weight::SemiBold, m_height * 0.26f);
+    m_fps->setAnchorPoint({1, 0.5f});
+    m_fps->setColor(theme::MUTED);
+    m_content->addChild(m_fps, 1);
+
+    m_volume = makeText("VOL 100%", Weight::SemiBold, m_height * 0.26f);
+    m_volume->setAnchorPoint({1, 0.5f});
+    m_volume->setColor(theme::MUTED);
+    m_content->addChild(m_volume, 1);
+
+    // Quick search pill: a button that hands off to the level search.
+    auto search = ToolbarButton::create(makeIcon(icon::SEARCH, 1), "", m_height, [this] {
+        if (m_searchAction) m_searchAction();
+    });
+    CCSize searchSize {m_height * 5.1f, m_height * 0.62f};
+    search->setContentSize(searchSize);
+    for (auto child : CCArrayExt<CCNode*>(search->getChildren())) {
+        if (auto box = typeinfo_cast<RoundedBox*>(child)) {
+            box->setContentSize(searchSize);
+            box->setPosition(searchSize / 2);
+            box->setRadius(searchSize.height / 2);
+        } else {
+            child->setPosition({searchSize.height * 0.5f, searchSize.height / 2});
+        }
+    }
+    auto searchText = makeText("[Ctrl+F]  Search levels...", Weight::Regular, m_height * 0.26f);
+    searchText->setAnchorPoint({0, 0.5f});
+    searchText->setColor(theme::MUTED);
+    searchText->setPosition({searchSize.height * 0.9f, searchSize.height / 2});
+    search->addChild(searchText, 1);
+    m_search = search;
+    m_content->addChild(search, 2);
 
     this->setVisible(false);
     this->scheduleUpdate();
+    updateStatus();
     this->layout();
     return true;
+}
+
+void Toolbar::setSearch(std::function<void()> action) {
+    m_searchAction = std::move(action);
 }
 
 void Toolbar::addLeft(Item item) {
@@ -295,28 +371,80 @@ void Toolbar::setUser(std::string const& name, CCNode* avatarNode, std::function
 
 void Toolbar::layout() {
     auto win = CCDirector::sharedDirector()->getWinSize();
-    float pad = m_height * 0.3f;
+    float k = m_height / TOOLBAR_HEIGHT;
+    float pad = m_height * 0.24f;
+    // Two tiers: at 1080p the currency pills and session timer give way but
+    // the search stays; on a phone the search goes too.
+    bool narrow = win.width < 1500 * k;
+    bool veryNarrow = win.width < 1150 * k;
+    bool compact = narrow;
 
-    float x = 0;
+    // Left: profile badge, currencies, then the menu's own buttons.
+    float x = pad;
+    if (m_user) {
+        m_user->setPosition({x, 0});
+        x += m_user->getContentSize().width + pad;
+    }
+    if (m_stats) {
+        m_stats->setVisible(!narrow);
+        if (!narrow) {
+            m_stats->setPosition({x, (m_height - m_stats->getContentSize().height) / 2});
+            x += m_stats->getContentSize().width + pad;
+        }
+    }
     for (auto b : m_left) {
         b->setPosition({x, 0});
         x += b->getContentSize().width;
     }
 
+    // Right: clock, FPS, volume, search, then the gathered buttons.
     float right = win.width - pad;
-    m_clock->setPosition({right, m_height * 0.6f});
-    m_running->setPosition({right, m_height * 0.24f});
+    m_clock->setPosition({right, m_height * 0.64f});
+    m_running->setPosition({right, m_height * 0.26f});
+    m_running->setVisible(!narrow);
     right -= std::max(m_clock->getScaledContentSize().width, m_running->getScaledContentSize().width) + pad;
 
-    if (m_user) {
-        right -= m_user->getContentSize().width;
-        m_user->setPosition({right, 0});
+    m_volume->setPosition({right, m_height * 0.5f});
+    right -= m_volume->getScaledContentSize().width + pad;
+    m_fps->setPosition({right, m_height * 0.5f});
+    right -= m_fps->getScaledContentSize().width + pad * 1.2f;
+
+    if (m_search) {
+        m_search->setVisible(!veryNarrow);
+        if (!veryNarrow) {
+            right -= m_search->getContentSize().width;
+            m_search->setPosition({right, (m_height - m_search->getContentSize().height) / 2});
+            right -= pad;
+        }
     }
+
     for (auto it = m_right.rbegin(); it != m_right.rend(); ++it) {
         right -= (*it)->getContentSize().width;
         (*it)->setPosition({right, 0});
     }
     m_rightEdge = right;
+}
+
+void Toolbar::updateStatus() {
+    auto gsm = GameStatsManager::sharedState();
+    for (auto& pill : m_pills) {
+        if (!pill.label) continue;
+        int value = gsm ? gsm->getStat(pill.key) : 0;
+        auto text = fmt::format("{}", value);
+        if (text.size() > 7) {
+            // 12.3M style, so a pill never overflows.
+            pill.label->setString(fmt::format("{:.1f}M", value / 1'000'000.f).c_str());
+        } else {
+            pill.label->setString(text.c_str());
+        }
+    }
+    float volume = GameManager::get() ? GameManager::get()->m_bgVolume : 1.f;
+    m_volume->setString(fmt::format("VOL {:.0f}%", std::clamp(volume, 0.f, 1.f) * 100.f).c_str());
+
+    float dt = CCDirector::sharedDirector()->getActualDeltaTime();
+    if (dt > 0.0001f) m_fpsAverage = m_fpsAverage * 0.8f + (1.f / dt) * 0.2f;
+    m_fps->setString(fmt::format("{:.0f} FPS", m_fpsAverage).c_str());
+    this->layout();
 }
 
 void Toolbar::show() {
@@ -369,6 +497,13 @@ void Toolbar::update(float dt) {
     std::snprintf(buf, sizeof(buf), "running %02lld:%02lld:%02lld",
                   (long long)running / 3600, (long long)running / 60 % 60, (long long)running % 60);
     m_running->setString(buf);
+
+    // FPS, volume and currencies once in a while, not every frame.
+    m_statusAge += dt;
+    if (m_statusAge >= 1.f) {
+        m_statusAge = 0.f;
+        updateStatus();
+    }
 }
 
 } // namespace lazer

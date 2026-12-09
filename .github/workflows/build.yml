@@ -15,7 +15,7 @@ jobs:
         config:
           - name: Windows
             os: windows-latest
-          # macOS is paused: GD 2.2091's Mac bindings are still missing functions Lazer uses.
+          # This fork ships Windows and Android. macOS stays out: GD 2.2091's Mac bindings are incomplete.
           - name: Android32
             os: ubuntu-latest
             target: Android32
@@ -49,14 +49,13 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lazer-ui
+          name: synthwave-ui
           path: ${{ steps.build.outputs.build-output }}/*.geode
 
   release:
     # Publishes the CI build as a GitHub release when a v* tag is pushed, or when
-    # main's mod.json has a version with no release yet. Installed copies of the
-    # mod read main's mod.json and download that release (src/update/Updater.cpp),
-    # so bumping the version on main is how an update ships.
+    # main's mod.json has a version with no release yet. This fork's mod does not
+    # self-update, so releases are for manual downloads only.
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     name: Release
     needs: package
@@ -93,14 +92,14 @@ jobs:
             echo
             echo "---"
             echo "Built by GitHub Actions from $GITHUB_SHA."
-            echo "Not on the Geode index: install manually, at your own risk. Once installed, Lazer UI"
-            echo "offers new versions itself (Lazer settings > Updates)."
+            echo "Not on the Geode index: install manually, at your own risk."
+            echo "This fork does not update itself; replace the .geode by hand for new versions."
           } >> notes.md
 
       - uses: actions/download-artifact@v4
         if: steps.tag.outputs.name != ''
         with:
-          name: lazer-ui
+          name: synthwave-ui
           path: out
 
       - uses: softprops/action-gh-release@v2
