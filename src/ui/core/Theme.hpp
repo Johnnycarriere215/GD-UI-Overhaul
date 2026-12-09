@@ -3,6 +3,7 @@
 #include <Geode/cocos/include/cocos2d.h>
 #include <Geode/loader/Mod.hpp>
 #include <algorithm>
+#include <string>
 #include <vector>
 
 namespace lazer {
@@ -17,7 +18,7 @@ namespace theme {
     constexpr cocos2d::ccColor4B BACKGROUND6 {6, 7, 14, 255};     // deepest background
     constexpr cocos2d::ccColor4B DARK3 {30, 36, 64, 255};         // raised control
     constexpr cocos2d::ccColor4B COLOUR3 {124, 58, 237, 255};     // electric violet fill
-    constexpr cocos2d::ccColor4B HIGHLIGHT1 {34, 231, 245, 255};  // neon cyan highlight
+    inline cocos2d::ccColor4B HIGHLIGHT1 {34, 231, 245, 255};     // accent highlight (recoloured by "accent")
     constexpr cocos2d::ccColor3B CONTENT1 {234, 242, 255};
     constexpr cocos2d::ccColor3B CONTENT2 {199, 211, 240};
     constexpr cocos2d::ccColor3B LIGHT1 {160, 180, 220};
@@ -31,7 +32,7 @@ namespace theme {
     constexpr cocos2d::ccColor4B LIGHT4 {124, 92, 220, 255};
     // Colour4.Darken(x) divides by 1 + x.
     constexpr cocos2d::ccColor4B BACKGROUND4_DARK {12, 15, 27, 255}; // form controls
-    constexpr cocos2d::ccColor4B HIGHLIGHT1_DARK {24, 190, 205, 255};
+    inline cocos2d::ccColor4B HIGHLIGHT1_DARK {24, 190, 205, 255};
     constexpr cocos2d::ccColor4B ORANGE1 {255, 200, 87, 255};
     constexpr cocos2d::ccColor4B RED1 {255, 77, 109, 255};
     constexpr cocos2d::ccColor4B PINK3 {255, 63, 164, 255};
@@ -40,14 +41,14 @@ namespace theme {
     constexpr cocos2d::ccColor4B GLASS {15, 18, 32, 217};
     constexpr cocos2d::ccColor4B GLASS_ELEVATED {22, 27, 46, 232};
     constexpr cocos2d::ccColor4B GLASS_DEEP {9, 11, 22, 240};
-    constexpr cocos2d::ccColor4B GLASS_BORDER {129, 222, 255, 64};
-    constexpr cocos2d::ccColor4B NEON_CYAN {34, 231, 245, 255};
-    constexpr cocos2d::ccColor4B NEON_MAGENTA {255, 63, 164, 255};
+    inline cocos2d::ccColor4B GLASS_BORDER {129, 222, 255, 64};
+    inline cocos2d::ccColor4B NEON_CYAN {34, 231, 245, 255};
+    inline cocos2d::ccColor4B NEON_MAGENTA {255, 63, 164, 255};
     constexpr cocos2d::ccColor4B NEON_VIOLET {124, 58, 237, 255};
     constexpr cocos2d::ccColor4B NEON_GREEN {57, 255, 154, 255};
     constexpr cocos2d::ccColor3B TEXT {234, 242, 255};
     constexpr cocos2d::ccColor3B MUTED {138, 148, 184};
-    constexpr cocos2d::ccColor4B GRID {34, 231, 245, 64};
+    inline cocos2d::ccColor4B GRID {34, 231, 245, 64};
 
     inline cocos2d::ccColor4B withAlpha(cocos2d::ccColor4B c, GLubyte a) { c.a = a; return c; }
 
@@ -95,6 +96,43 @@ namespace theme {
     inline cocos2d::ccColor4B lerp(cocos2d::ccColor4B a, cocos2d::ccColor4B b, float t) {
         auto mix = [t](GLubyte x, GLubyte y) { return static_cast<GLubyte>(x + (y - x) * t); };
         return {mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), mix(a.a, b.a)};
+    }
+
+    enum class Accent { Cyan, Magenta, Violet };
+    inline Accent g_accent = Accent::Cyan;
+
+    // The "accent" setting recolours the primary/secondary neon roles. Called
+    // on mod load and again whenever a menu or level select is built, so a
+    // changed setting applies the next time one of those screens opens.
+    inline void applyAccent() {
+        std::string choice = "cyan";
+        if (auto mod = geode::Mod::get(); mod && mod->hasSetting("accent")) {
+            choice = mod->getSettingValue<std::string>("accent");
+        }
+
+        cocos2d::ccColor4B primary;
+        cocos2d::ccColor4B secondary;
+        if (choice == "magenta") {
+            g_accent = Accent::Magenta;
+            primary = {255, 63, 164, 255};
+            secondary = {34, 231, 245, 255};
+        } else if (choice == "violet") {
+            g_accent = Accent::Violet;
+            primary = {167, 139, 250, 255};
+            secondary = {255, 63, 164, 255};
+        } else {
+            g_accent = Accent::Cyan;
+            primary = {34, 231, 245, 255};
+            secondary = {255, 63, 164, 255};
+        }
+
+        NEON_CYAN = primary;
+        HIGHLIGHT1 = primary;
+        HIGHLIGHT1_DARK = lerp(primary, {10, 30, 50, 255}, 0.22f);
+        NEON_MAGENTA = secondary;
+        GLASS_BORDER = lerp(primary, {255, 255, 255, 255}, 0.45f);
+        GLASS_BORDER.a = 64;
+        GRID = withAlpha(primary, 64);
     }
 }
 

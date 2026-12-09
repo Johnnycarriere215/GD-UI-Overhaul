@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1
+
+- New **HUD accent** setting (Geode settings > Synthwave UI, or the settings page's "All Synthwave UI settings" button): switch the primary neon between **cyan**, **magenta** and **violet**
+- The accent recolours the status bar, dock, level select, overlays, glass borders, selection highlights and the backdrop's grid and pyramids; cyan remains the default synthwave look
+- Applies the next time the menu or level select opens, so it can be changed without restarting the game
+
 ## v0.1.0 (Synthwave UI fork)
 
 - Rebranded as Synthwave UI on its own mod ID; upstream self-updates are disabled and nothing contacts the Lazer UI repository

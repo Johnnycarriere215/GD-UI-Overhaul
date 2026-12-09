@@ -17,11 +17,8 @@ namespace {
     constexpr float TOOLBAR_HEIGHT = 46.f;
     constexpr float TRANSITION = 500.f;
     constexpr ccColor4B BG {15, 18, 32, 226};          // dark glass
-    constexpr ccColor4B HOVER {34, 231, 245, 46};      // neon cyan wash
     constexpr ccColor4B TOOLTIP_BG {9, 11, 22, 240};
-    constexpr ccColor4B NEON {34, 231, 245, 160};
     constexpr ccColor4B PILL_BG {22, 27, 46, 220};
-    constexpr ccColor4B PILL_EDGE {129, 222, 255, 46};
 
     GLubyte toByte(float a) { return static_cast<GLubyte>(std::clamp(a, 0.f, 1.f) * 255.f); }
 
@@ -92,7 +89,7 @@ bool ToolbarButton::init(CCNode* icon, std::string const& tooltip, float height,
     this->setContentSize(size);
     this->setAnchorPoint({0, 0});
 
-    m_hoverBg = RoundedBox::create(size, 0, HOVER);
+    m_hoverBg = RoundedBox::create(size, 0, theme::withAlpha(theme::NEON_CYAN, 46));
     m_hoverBg->setPosition(size / 2);
     m_hoverBg->setOpacity(0);
     this->addChild(m_hoverBg);
@@ -157,12 +154,13 @@ void ToolbarButton::update(float dt) {
     m_flash.update(dt);
 
     // Hover background, plus a brief white flash on click.
+    auto hover = theme::withAlpha(theme::NEON_CYAN, 46);
     float flash = m_flash.get();
     m_hoverBg->setFillColor({
-        static_cast<GLubyte>(HOVER.r + (255 - HOVER.r) * flash),
-        static_cast<GLubyte>(HOVER.g + (255 - HOVER.g) * flash),
-        static_cast<GLubyte>(HOVER.b + (255 - HOVER.b) * flash),
-        static_cast<GLubyte>(HOVER.a + (100 - HOVER.a) * flash),
+        static_cast<GLubyte>(hover.r + (255 - hover.r) * flash),
+        static_cast<GLubyte>(hover.g + (255 - hover.g) * flash),
+        static_cast<GLubyte>(hover.b + (255 - hover.b) * flash),
+        static_cast<GLubyte>(hover.a + (100 - hover.a) * flash),
     });
     m_hoverBg->setOpacity(toByte(std::max(m_hoverAlpha.get(), flash)));
     if (m_tooltip) setOpacityDeep(m_tooltip, toByte(m_hoverAlpha.get()));
@@ -219,7 +217,7 @@ bool Toolbar::init() {
     m_content->addChild(bg, 0);
 
     // Neon rule along the bottom edge of the glass.
-    auto rule = CCLayerColor::create(NEON);
+    auto rule = CCLayerColor::create(theme::withAlpha(theme::NEON_CYAN, 160));
     rule->setContentSize({win.width, 1.f});
     m_content->addChild(rule, 1);
 
@@ -235,7 +233,7 @@ bool Toolbar::init() {
         holder->setContentSize({pillW, pillH});
         holder->setPosition({i * (pillW + gap), 0});
         auto pill = RoundedBox::create({pillW, pillH}, pillH / 2, PILL_BG);
-        pill->setBorder(1.f, PILL_EDGE);
+        pill->setBorder(1.f, theme::withAlpha(theme::GLASS_BORDER, 46));
         pill->setPosition({pillW / 2, pillH / 2});
         holder->addChild(pill);
         auto glyph = makeIcon(STAT_ICONS[i], pillH * 0.5f);
@@ -258,7 +256,7 @@ bool Toolbar::init() {
     m_content->addChild(m_clock, 1);
     m_running = makeText("running 00:00:00", Weight::Regular, m_height * 0.24f);
     m_running->setAnchorPoint({1, 0.5f});
-    m_running->setColor({255, 63, 164});
+    m_running->setColor(theme::rgb(theme::NEON_MAGENTA));
     m_content->addChild(m_running, 1);
 
     m_fps = makeText("60 FPS", Weight::SemiBold, m_height * 0.26f);

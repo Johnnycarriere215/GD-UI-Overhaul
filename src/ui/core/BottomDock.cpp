@@ -16,8 +16,6 @@ namespace {
     constexpr float DOCK_MARGIN = 12.f;
     constexpr float CORNER = 18.f;
     constexpr ccColor4B DOCK_BG {15, 18, 32, 238};
-    constexpr ccColor4B DOCK_BORDER {129, 222, 255, 60};
-    constexpr ccColor4B HOVER {34, 231, 245, 42};
 
     void fitInto(CCNode* node, float box) {
         auto size = node->getContentSize();
@@ -111,7 +109,8 @@ protected:
         m_width = std::max(70.f * k, text->getScaledContentSize().width + 20.f * k);
         this->setContentSize({m_width, m_height});
 
-        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 12 * k, HOVER);
+        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 12 * k,
+                                     theme::withAlpha(theme::NEON_CYAN, 42));
         m_hover->setPosition({m_width / 2, m_height / 2});
         m_hover->setOpacity(0);
         this->addChild(m_hover);
@@ -169,13 +168,13 @@ bool BottomDock::init(float k) {
     this->addChild(m_content);
 
     m_back = RoundedBox::create({10, 10}, CORNER * k, DOCK_BG);
-    m_back->setBorder(1.f, DOCK_BORDER);
+    m_back->setBorder(1.f, theme::withAlpha(theme::GLASS_BORDER, 60));
     m_back->setShadow(18 * k, {0, 0, 0, 120});
     m_back->setAnchorPoint({0, 0});
     m_content->addChild(m_back, -1);
 
     // Neon accent along the top edge of the glass.
-    auto glow = RoundedBox::create({10, 2 * k}, k, {34, 231, 245, 130});
+    auto glow = RoundedBox::create({10, 2 * k}, k, theme::withAlpha(theme::NEON_CYAN, 130));
     glow->setAnchorPoint({0, 0});
     glow->setID("dock-glow"_spr);
     m_content->addChild(glow, 0);
@@ -196,7 +195,7 @@ void BottomDock::add(Item item) {
 void BottomDock::addExternal(CCNode* icon, std::string const& tooltip, std::function<void()> action) {
     if (m_mods.empty()) {
         m_divider = CCNode::create();
-        auto line = RoundedBox::create({1.5f, m_height - 24 * m_k}, 0, {129, 222, 255, 55});
+        auto line = RoundedBox::create({1.5f, m_height - 24 * m_k}, 0, theme::withAlpha(theme::GLASS_BORDER, 55));
         line->setPosition({0, 0});
         m_divider->addChild(line);
         m_content->addChild(m_divider, 1);

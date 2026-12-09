@@ -42,6 +42,8 @@ void LazerMenuLayer::updateUserProfileButton() {
 
 bool LazerMenuLayer::init() {
     auto mod = Mod::get();
+    // Pick up the saved HUD accent before any themed node is created.
+    lazer::theme::applyAccent();
     bool intro = !g_introPlayed && mod->getSettingValue<bool>("enabled") && mod->getSettingValue<bool>("intro");
     g_introPlayed = true;
     // GD starts the menu music during init: hold the first song for the intro.

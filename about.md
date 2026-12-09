@@ -10,6 +10,7 @@ A dark-glass synthwave and cyberpunk HUD for Geometry Dash's menus and level sel
 - A two-column level select: a compact searchable list on the left and a large preview card on the right, with a waveform strip, stats, and a glowing Play button.
 - `Ctrl+K` command palette with colour-coded commands, hover/keyboard navigation and short-screen scaling, plus touch entry points in the dock and level-select footer. `Ctrl+F` search, `W/S` navigation and `Enter` to play.
 - One shared palette across settings, level pages, profiles, leaderboards, popups, pause and results.
+- A **HUD accent** setting switches the primary neon between cyan (default), magenta and violet, recolouring the status bar, dock, level select, overlays and backdrop grid.
 
 ## Safe to remove
 
@@ -17,6 +18,6 @@ Everything is drawn at runtime from bundled resources. No vanilla assets, sprite
 
 ## Requirements
 
-Geometry Dash 2.2091, Geode 6.1.0, Image Plus. Windows and Android are supported; the v0.1.0 release asset is the Windows build.
+Geometry Dash 2.2091, Geode 6.1.0, Image Plus. Windows and Android are supported; the release asset is the Windows build.
 
 This is a personal fork. It never contacts or installs releases from the upstream Lazer UI repository.

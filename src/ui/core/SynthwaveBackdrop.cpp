@@ -142,11 +142,11 @@ void SynthwaveBackdrop::drawStatic() {
 
     // Low-poly pyramids standing on the horizon on the right.
     pyramid(m_static, win.width * 0.80f, horizon, win.width * 0.085f, win.height * 0.19f,
-            {34, 231, 245, 120});
+            theme::withAlpha(theme::NEON_CYAN, 120));
     pyramid(m_static, win.width * 0.91f, horizon, win.width * 0.11f, win.height * 0.27f,
-            {255, 63, 164, 110});
+            theme::withAlpha(theme::NEON_MAGENTA, 110));
     pyramid(m_static, win.width * 0.68f, horizon, win.width * 0.055f, win.height * 0.10f,
-            {124, 58, 237, 120});
+            theme::withAlpha(theme::NEON_VIOLET, 120));
 }
 
 void SynthwaveBackdrop::drawGrid() {
@@ -159,7 +159,7 @@ void SynthwaveBackdrop::drawGrid() {
     for (int i = -14; i <= 14; i++) {
         float bottomX = cx + i * (win.width * 0.105f);
         float topX = cx + i * (win.width * 0.006f);
-        m_grid->drawSegment({topX, horizon}, {bottomX, 0}, 0.7f, f({34, 231, 245, 46}));
+        m_grid->drawSegment({topX, horizon}, {bottomX, 0}, 0.7f, f(theme::withAlpha(theme::NEON_CYAN, 46)));
     }
 
     // Horizontal lines travelling towards the viewer.
@@ -170,7 +170,7 @@ void SynthwaveBackdrop::drawGrid() {
         if (t <= 0.f) continue;
         float y = horizon - horizon * std::pow(t, 2.1f);
         GLubyte alpha = static_cast<GLubyte>(std::clamp(30.f + t * 95.f, 0.f, 255.f));
-        m_grid->drawSegment({0, y}, {win.width, y}, 0.9f + t * 0.8f, f({34, 231, 245, alpha}));
+        m_grid->drawSegment({0, y}, {win.width, y}, 0.9f + t * 0.8f, f(theme::withAlpha(theme::NEON_CYAN, alpha)));
     }
 }
 

@@ -103,6 +103,8 @@ SongSelect* SongSelect::create(levels::Kind kind, bool fromMenu) {
 
 bool SongSelect::init(levels::Kind kind, bool fromMenu) {
     if (!CCLayer::init()) return false;
+    // The accent can be changed between visits; refresh the neon tokens.
+    theme::applyAccent();
     returnsHere() = false; // only subsequent direct navigation should return here
     m_kind = kind;
     g_lastKind = kind;
@@ -505,7 +507,7 @@ void SongSelect::buildFooter() {
     // The bottom dock: dark glass with a neon rule, holding the level actions.
     auto bar = CCLayerColor::create({9, 11, 22, 230}, m_win.width, m_footerH);
     this->addChild(bar, 4);
-    auto rule = CCLayerColor::create({34, 231, 245, 90}, m_win.width, 1.f);
+    auto rule = CCLayerColor::create(theme::withAlpha(theme::NEON_CYAN, 90), m_win.width, 1.f);
     rule->setPosition({0, m_footerH - 1.f});
     this->addChild(rule, 5);
 
