@@ -230,13 +230,18 @@ void BottomDock::layout() {
         }
     }
     width += pad - gap;
-    m_width = width;
 
     auto win = CCDirector::sharedDirector()->getWinSize();
-    this->setContentSize({width, m_height});
+    // Many mods means many tray buttons. Rather than run off the screen (or
+    // cover the core slots), shrink the whole dock just enough to fit.
+    float maxWidth = std::max(160 * m_k, win.width - 16 * m_k);
+    float scale = width > maxWidth ? maxWidth / width : 1.f;
+    m_width = width * scale;
+    this->setContentSize({m_width, m_height});
     this->setPosition({win.width / 2, 0});
     m_content->setContentSize({width, m_height});
-    m_content->setPosition({0, 0});
+    m_content->setScale(scale);
+    m_content->setPosition({(width - width * scale) / 2, 0});
     m_back->setContentSize({width, DOCK_HEIGHT * m_k});
     m_back->setPosition({0, DOCK_MARGIN * m_k});
     for (auto child : CCArrayExt<CCNode*>(m_content->getChildren())) {

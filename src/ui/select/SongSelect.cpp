@@ -373,6 +373,23 @@ void SongSelect::buildFilter() {
     for (auto child : CCArrayExt<CCNode*>(sort.node->getChildren())) {
         if (auto label = typeinfo_cast<CCLabelBMFont*>(child); label && label->getTag() == 1) m_sortLabel = label;
     }
+
+    // On narrow windows the tabs + folders + sort can be wider than the list
+    // column. Scale the row down uniformly so it never reaches the preview.
+    float rowStart = left + 22 * k;
+    float rowRight = left + box->getContentSize().width - 10 * k;
+    float rowEnd = sort.node->getPositionX() + sort.node->getContentSize().width;
+    if (rowEnd > rowRight && rowEnd > rowStart) {
+        float scale = std::clamp((rowRight - rowStart) / (rowEnd - rowStart), 0.6f, 1.f);
+        for (auto& b : m_tabs) {
+            b.node->setPositionX(rowStart + (b.node->getPositionX() - rowStart) * scale);
+            b.node->setScale(scale);
+        }
+        for (auto node : {folders.node, sort.node}) {
+            node->setPositionX(rowStart + (node->getPositionX() - rowStart) * scale);
+            node->setScale(scale);
+        }
+    }
 }
 
 void SongSelect::toggleFolders() {
@@ -517,27 +534,49 @@ void SongSelect::buildFooter() {
     float x = back.node->getPositionX() + back.node->getContentSize().width + 14 * k;
     auto& random = addButton(m_buttons, this, icon::SHUFFLE, "random", {x, y}, h, TAB, [this] { this->selectRandom(); }, skewDegrees());
     x += random.node->getContentSize().width + 10 * k;
+    size_t browseIdx = SIZE_MAX;
     if (!packMode() && !onlineMode()) {
         // Online levels: our search page, with what's typed here already in it.
         auto& browse = addButton(m_buttons, this, icon::GLOBE, "browse", {x, y}, h, TAB, [this] { this->browseOnline(); }, skewDegrees());
+        browseIdx = m_buttons.size() - 1;
         x += browse.node->getContentSize().width + 10 * k;
     }
     auto& page = addButton(m_buttons, this, icon::CIRCLE_INFO, "level page", {x, y}, h, TAB, [this] { this->openLevelPage(); }, skewDegrees());
     m_pageButton = m_buttons.size() - 1;
     x += page.node->getContentSize().width + 10 * k;
     // Touch entry point for the command palette, since phones have no Ctrl+K.
+    size_t commandsIdx = SIZE_MAX;
     if (Mod::get()->getSettingValue<bool>("command-palette")) {
         auto& commands = addButton(m_buttons, this, icon::KEYBOARD, "commands", {x, y}, h, {124, 58, 237, 255},
                                    [this] { if (m_palette) m_palette->open(); }, skewDegrees());
+        commandsIdx = m_buttons.size() - 1;
         x += commands.node->getContentSize().width + 10 * k;
     }
     // Packs' levels (and online ones) aren't yours to delete from here.
+    size_t deleteIdx = SIZE_MAX;
     if (!packMode() && !onlineMode()) {
         addButton(m_buttons, this, icon::TRASH, "delete unhearted", {x, y}, h, TAB, [this] { this->confirmDeleteUnhearted(); }, skewDegrees());
+        deleteIdx = m_buttons.size() - 1;
     }
 
     auto& play = addButton(m_buttons, this, icon::PLAY, "PLAY  [ENTER]", {0, y}, h, {30, 190, 120, 255}, [this] { this->start(); }, skewDegrees());
     play.node->setPositionX(m_win.width - play.node->getContentSize().width + 12 * k);
+
+    // On a 4:3 window or a phone at 150% the helpers can reach the Play button.
+    // Drop the least essential ones (delete, then commands, then browse) until
+    // the row clears it; Play and the level page always stay.
+    float playLeft = play.node->getPositionX() - 8 * k;
+    auto dropIfOverlapping = [&](size_t index) {
+        if (index == SIZE_MAX || index >= m_buttons.size()) return;
+        auto& button = m_buttons[index];
+        if (!button.node->isVisible()) return;
+        if (x - 10 * k <= playLeft) return;
+        x -= button.node->getContentSize().width + 10 * k;
+        button.node->setVisible(false);
+    };
+    dropIfOverlapping(deleteIdx);
+    dropIfOverlapping(commandsIdx);
+    dropIfOverlapping(browseIdx);
 }
 
 SongSelect::Button& SongSelect::addButton(std::vector<Button>& list, CCNode* parent, char const* glyph,

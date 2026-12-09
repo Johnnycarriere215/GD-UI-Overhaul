@@ -382,6 +382,26 @@ void SongSelect::buildOnlineFilter() {
     });
     x += refresh.node->getContentSize().width + 6 * k;
 
+    // The online row is long (tabs, a "sort: ..." label, filters and refresh).
+    // Fit it to the list column before any mod buttons are appended.
+    float rowStart = left + 22 * k;
+    if (x > xRight && x > rowStart) {
+        float scale = std::clamp((xRight - rowStart) / (x - rowStart), 0.6f, 1.f);
+        for (auto& b : m_tabs) {
+            b.node->setPositionX(rowStart + (b.node->getPositionX() - rowStart) * scale);
+            b.node->setScale(scale);
+        }
+        for (auto index : {m_sortButton, m_filtersButton}) {
+            if (index >= m_buttons.size()) continue;
+            auto node = m_buttons[index].node;
+            node->setPositionX(rowStart + (node->getPositionX() - rowStart) * scale);
+            node->setScale(scale);
+        }
+        refresh.node->setPositionX(rowStart + (refresh.node->getPositionX() - rowStart) * scale);
+        refresh.node->setScale(scale);
+        x = rowStart + (x - rowStart) * scale;
+    }
+
     // Other mods' buttons on GD's search screen, after GD's own controls.
     if (m_request.searchPage) {
         if (auto scanned = Ref(createSearchLayer(0))) {

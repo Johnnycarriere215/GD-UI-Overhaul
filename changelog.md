@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.2
+
+- Fixed the status bar colliding with itself on 4:3 windows and phones at 150% UI scale: FPS, volume and finally the clock drop out as space runs out, long usernames are shortened, and a very long row of mod buttons shrinks instead of overlapping the profile
+- Fixed the bottom dock running off-screen when many mods add tray buttons: the whole dock now scales to fit the window
+- Fixed level-select footer collisions on narrow windows: **delete unhearted**, then **commands**, then **browse** drop out before they reach the Play button; Play and the level page always stay
+- Fixed the level-select filter rows (tabs, folders, sort, filters, refresh) running into the preview column: they scale down inside the list column
+- Moved the main menu's bottom line above the dock instead of behind it
+- Corrected the level-select preview to show the real header layout (no status bar there)
+
 ## v0.1.1
 
 - New **HUD accent** setting (Geode settings > Synthwave UI, or the settings page's "All Synthwave UI settings" button): switch the primary neon between **cyan**, **magenta** and **violet**

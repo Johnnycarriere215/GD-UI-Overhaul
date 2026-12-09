@@ -238,4 +238,11 @@ void LazerMenuLayer::collectToolbarButtons() {
         if (m_fields->nowPlaying) m_fields->nowPlaying->close();
         m_fields->account->toggle();
     });
+
+    // The menu's bottom line would sit behind the dock; lift it just above it.
+    if (m_fields->dock) {
+        if (auto notice = this->getChildByID("tester-notice"_spr)) {
+            notice->setPositionY(m_fields->dock->height() + 14 * lazer::unitScale());
+        }
+    }
 }

@@ -338,6 +338,16 @@ void Toolbar::setUser(std::string const& name, CCNode* avatarNode, std::function
     }
     auto text = makeText(name, Weight::SemiBold, m_height * 0.4f);
     text->setAnchorPoint({0, 0.5f});
+    // Long usernames shouldn't push the whole right side off the toolbar.
+    float maxName = std::min(m_height * 3.2f,
+                             CCDirector::sharedDirector()->getWinSize().width * 0.14f);
+    if (text->getScaledContentSize().width > maxName) {
+        std::string shown = name;
+        while (shown.size() > 1 && text->getScaledContentSize().width > maxName) {
+            shown.pop_back();
+            text->setString((shown + "...").c_str());
+        }
+    }
 
     float gap = m_height * 0.2f;
     CCSize size {avatar + gap + text->getScaledContentSize().width, avatar};
@@ -375,7 +385,6 @@ void Toolbar::layout() {
     // the search stays; on a phone the search goes too.
     bool narrow = win.width < 1500 * k;
     bool veryNarrow = win.width < 1150 * k;
-    bool compact = narrow;
 
     // Left: profile badge, currencies, then the menu's own buttons.
     float x = pad;
@@ -394,31 +403,73 @@ void Toolbar::layout() {
         b->setPosition({x, 0});
         x += b->getContentSize().width;
     }
+    float leftEnd = x;
 
-    // Right: clock, FPS, volume, search, then the gathered buttons.
+    bool showSearch = m_search && !veryNarrow;
+    float searchW = showSearch ? m_search->getContentSize().width + pad : 0;
+    float buttonsW = 0;
+    for (auto b : m_right) buttonsW += b->getContentSize().width;
+
+    // Right: clock, volume, FPS, search, then the gathered buttons. Each optional
+    // block is dropped (FPS first, then volume, then clock) when the row would
+    // collide with the left side. This is what keeps 1024x768 and 150%-scaled
+    // phones from drawing the right side over the dock buttons.
+    float clockW = std::max(m_clock->getScaledContentSize().width,
+                            m_running->getScaledContentSize().width) + pad;
+    float volumeW = m_volume->getScaledContentSize().width + pad;
+    float fpsW = m_fps->getScaledContentSize().width + pad * 1.2f;
+
+    bool showClock = true;
+    bool showVolume = !veryNarrow;
+    bool showFps = !veryNarrow;
+    float budget = win.width - pad - leftEnd - searchW - buttonsW - pad;
+    auto metricsWidth = [&] {
+        return (showClock ? clockW : 0.f) + (showVolume ? volumeW : 0.f) + (showFps ? fpsW : 0.f);
+    };
+    if (metricsWidth() > budget && showFps) showFps = false;
+    if (metricsWidth() > budget && showVolume) showVolume = false;
+    if (metricsWidth() > budget && showClock) showClock = false;
+
     float right = win.width - pad;
-    m_clock->setPosition({right, m_height * 0.64f});
-    m_running->setPosition({right, m_height * 0.26f});
-    m_running->setVisible(!narrow);
-    right -= std::max(m_clock->getScaledContentSize().width, m_running->getScaledContentSize().width) + pad;
-
-    m_volume->setPosition({right, m_height * 0.5f});
-    right -= m_volume->getScaledContentSize().width + pad;
-    m_fps->setPosition({right, m_height * 0.5f});
-    right -= m_fps->getScaledContentSize().width + pad * 1.2f;
+    m_clock->setVisible(showClock);
+    m_running->setVisible(showClock && !narrow);
+    if (showClock) {
+        m_clock->setPosition({right, m_height * 0.64f});
+        m_running->setPosition({right, m_height * 0.26f});
+        right -= clockW;
+    }
+    m_volume->setVisible(showVolume);
+    if (showVolume) {
+        m_volume->setPosition({right, m_height * 0.5f});
+        right -= volumeW;
+    }
+    m_fps->setVisible(showFps);
+    if (showFps) {
+        m_fps->setPosition({right, m_height * 0.5f});
+        right -= fpsW;
+    }
 
     if (m_search) {
-        m_search->setVisible(!veryNarrow);
-        if (!veryNarrow) {
+        m_search->setVisible(showSearch);
+        if (showSearch) {
             right -= m_search->getContentSize().width;
             m_search->setPosition({right, (m_height - m_search->getContentSize().height) / 2});
             right -= pad;
         }
     }
 
+    // Last resort for a toolbar packed with mod buttons (dock disabled): shrink
+    // the button row uniformly instead of letting it overlap the profile.
+    float room = right - leftEnd - pad * 0.5f;
+    float scale = 1.f;
+    if (buttonsW > 0 && buttonsW > room) {
+        scale = std::clamp(room / buttonsW, 0.35f, 1.f);
+    }
     for (auto it = m_right.rbegin(); it != m_right.rend(); ++it) {
-        right -= (*it)->getContentSize().width;
-        (*it)->setPosition({right, 0});
+        float width = (*it)->getContentSize().width * scale;
+        right -= width;
+        (*it)->setScale(scale);
+        (*it)->setPosition({right, (m_height - m_height * scale) / 2});
     }
     m_rightEdge = right;
 }

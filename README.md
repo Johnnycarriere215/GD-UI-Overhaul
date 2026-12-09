@@ -9,11 +9,11 @@ Deep indigo glass, neon light, a perspective grid running to a striped sun, a pe
 >
 > Requires **GD 2.2091**, **Geode 6.1.0** and **Image Plus**. Windows and Android.
 
-**Download:** [Synthwave UI v0.1.1](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [install guide](INSTALL.md) · [changelog](changelog.md)
+**Download:** [Synthwave UI v0.1.2](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [install guide](INSTALL.md) · [changelog](changelog.md)
 
 ## Screenshots
 
-> These are **design previews rendered from this fork's implemented layout and palette**, not in-game captures: Geometry Dash cannot run in the build environment. The real mod draws the same screens with the same spacing and colours, minus the browser's font rasterisation.
+> These are **design previews rendered from this fork's implemented layout and palette**, not in-game captures: Geometry Dash cannot run in the build environment. They show the intended screens; responsive chrome (which toolbar items a given window keeps, mod tray contents) and browser font rasterisation can differ slightly.
 
 ### Main menu
 
@@ -123,6 +123,7 @@ Settings marked *next menu load* apply when the menu is rebuilt.
 - The release asset is Windows-only; Android/macOS must be built from source or taken from CI.
 - The older `.jpg` files in `docs/screenshots/` are from upstream Lazer UI and predate the restyle.
 - Buttons added by other mods long after the menu finishes loading may need a menu reload before they appear in the tray.
+- On 4:3 or very small windows, optional toolbar metrics and footer helpers hide automatically to keep the layout clear; search, Play, the level page, the dock and the palette stay available.
 
 ## Source layout
 
