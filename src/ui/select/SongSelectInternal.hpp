@@ -104,6 +104,8 @@ namespace songselect {
     };
     extern levels::Kind g_lastKind;
     Remembered& remembered();
+    // Writes the current copy to disk, so it survives a restart.
+    void saveRemembered();
 
     // Where a song was left, for the preview to carry on from (osu! keeps the
     // track going across a play): the preview's own position when play was

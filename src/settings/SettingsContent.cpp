@@ -188,6 +188,8 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
     };
     parallaxRow("Background parallax", "parallax-background", "How far the background moves with the mouse (on phones, the tilt).");
     parallaxRow("Menu parallax", "parallax-menu", "How far the main menu's buttons move. Less than the background makes them float over it.");
+    modToggle("Reduce motion", "reduce-motion",
+              "Stops the menus drifting with the mouse and the buttons bouncing to the music. Applies at once.");
 #ifdef GEODE_IS_MOBILE
     modToggle("Tilt parallax", "tilt-parallax", "Move the menu with the phone's tilt (gyroscope and accelerometer).");
 #endif

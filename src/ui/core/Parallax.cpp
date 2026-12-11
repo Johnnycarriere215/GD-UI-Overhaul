@@ -55,7 +55,9 @@ CCPoint Parallax::input(float dt, CCSize const& size) {
 
 void Parallax::update(float dt, CCSize const& size) {
     float ms = dt * 1000.f;
-    float amount = static_cast<float>(geode::Mod::get()->getSettingValue<double>(m_setting)) / 100.f;
+    // "Reduce motion": the content sits still and keeps its size.
+    bool still = geode::Mod::get()->getSettingValue<bool>("reduce-motion");
+    float amount = still ? 0.f : static_cast<float>(geode::Mod::get()->getSettingValue<double>(m_setting)) / 100.f;
     auto in = input(dt, size);
     CCPoint target {in.x * size.width / 2 * amount, in.y * size.height / 2 * amount};
     float t = static_cast<float>(ease(Easing::OutQuint, std::min(ms, DURATION) / DURATION));

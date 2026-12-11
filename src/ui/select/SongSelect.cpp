@@ -18,10 +18,54 @@ namespace lazer {
 
 namespace songselect {
     levels::Kind g_lastKind = levels::Kind::Classic;
+
+    namespace {
+        // One saved copy per kind of level, so the list opens where you left it,
+        // even after the game restarts.
+        std::string savedKey(levels::Kind kind, char const* name) {
+            return "select-" + std::to_string(static_cast<int>(kind)) + "-" + name;
+        }
+
+        void load(levels::Kind kind, Remembered& r) {
+            auto mod = geode::Mod::get();
+            auto get = [&](char const* name, int fallback) {
+                return int(mod->getSavedValue<int64_t>(savedKey(kind, name), fallback));
+            };
+            r.group = get("group", r.group);
+            r.folder = get("folder", r.folder);
+            r.sort = static_cast<levels::Sort>(std::clamp(get("sort", static_cast<int>(r.sort)), 0, 3));
+            r.selectedId = get("id", r.selectedId);
+            r.selectedOfficial = get("official", 0) != 0;
+            r.selectedHeader = get("header", 0) != 0;
+            r.expandedPack = get("pack", r.expandedPack);
+        }
+
+        void save(levels::Kind kind, Remembered const& r) {
+            auto mod = geode::Mod::get();
+            auto set = [&](char const* name, int value) {
+                mod->setSavedValue<int64_t>(savedKey(kind, name), value);
+            };
+            set("group", r.group);
+            set("folder", r.folder);
+            set("sort", static_cast<int>(r.sort));
+            set("id", r.selectedId);
+            set("official", r.selectedOfficial ? 1 : 0);
+            set("header", r.selectedHeader ? 1 : 0);
+            set("pack", r.expandedPack);
+        }
+    }
+
     Remembered& remembered() {
         static Remembered r[levels::KIND_COUNT];
+        static bool loaded = false;
+        if (!loaded) {
+            loaded = true;
+            for (int i = 0; i < levels::KIND_COUNT; i++) load(static_cast<levels::Kind>(i), r[i]);
+        }
         return r[static_cast<int>(g_lastKind)];
     }
+
+    void saveRemembered() { save(g_lastKind, remembered()); }
 
     Resume g_resume;
 }
@@ -256,6 +300,8 @@ void SongSelect::onEnter() {
 }
 
 void SongSelect::onExit() {
+    // Where the list and the selection were, for the next visit and next start.
+    songselect::saveRemembered();
     // The loader's filters never outlive it.
     clearMusicEffects();
     if (m_pageLaunch) {

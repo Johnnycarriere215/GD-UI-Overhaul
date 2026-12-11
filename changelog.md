@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.7
+
+- Level select opens where you left it, even after a restart: the tab, the folder, the sort and the level you had selected are kept for each kind of level
+- New **Reduce motion** switch, under User Interface > Parallax: it stops the menus drifting with the mouse and the buttons bouncing to the music. Everything else stays as it is
+
 ## v0.1.6
 
 - Settings > Maintenance > About shows the version Geode loaded, which is the first thing a bug report needs

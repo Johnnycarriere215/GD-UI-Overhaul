@@ -183,7 +183,9 @@ void MenuButton::update(float dt) {
     bool beat = audio.beatIndex() != m_lastBeat;
     m_lastBeat = audio.beatIndex();
 
-    if (m_hovered) {
+    // "Reduce motion": the icon stands still under the pointer.
+    bool still = geode::Mod::get()->getSettingValue<bool>("reduce-motion");
+    if (m_hovered && !still) {
         if (audio.isPlaying()) {
             if (beat) onBeat(audio.beatLength());
         } else {

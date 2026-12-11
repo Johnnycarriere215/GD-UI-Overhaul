@@ -4,7 +4,7 @@ A calm, system-styled HUD for Geometry Dash's menus and level select.
 
 Grey glass, one accent colour, rounded sheets with hairline edges, a top bar with navigation tabs, a floating dock, and a two-column level select built around a large preview card. Everything is drawn in code and ships in one `.geode` file.
 
-**Version v0.1.6** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
+**Version v0.1.7** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
 
 > [!IMPORTANT]
 > Synthwave UI is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
@@ -30,6 +30,7 @@ Grey glass, one accent colour, rounded sheets with hairline edges, a top bar wit
 - **The level comes first.** A searchable list on the left; difficulty face, title, creator, song, BPM, waveform, stats and one accent Play button on the right.
 - **Every kind of level.** Saved, official, map packs, gauntlets, daily, weekly, event and online lists all use the same two-column screen.
 - **An empty list that explains itself.** A search with no match shows a small sheet with **Clear search** instead of an empty column.
+- **It opens where you left it.** Each kind of level keeps its tab, folder, sort and selected level, so the list comes back to your place after a restart.
 - **The wheel only scrolls.** It moves the list or the level details, never a volume.
 
 ### Everywhere else
@@ -109,6 +110,7 @@ All settings are in Geode: **Mods → Synthwave UI → Settings**, or the settin
 | Restyle pause and results | The in-level pause and complete screens (off by default) |
 | Music player / Ventilla radio | Menu music from your levels, or the radio |
 | Background dim, blur, triangles, parallax | Tune the backdrop |
+| Reduce motion | Stops the menus drifting with the mouse and the buttons bouncing to the music |
 | Intro and outro | Startup animation and the quit sequence |
 | osu! cursor | A cursor that squashes and glows when you click |
 
