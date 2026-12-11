@@ -409,6 +409,12 @@ protected:
 
     cocos2d::CCNode* m_wedge = nullptr;     // title + details, rebuilt on selection
     Tweened<float> m_wedgeAlpha {0.f};
+    // Recent searches: chips under the search box while it is focused and empty.
+    void buildSearchHistory();
+    void updateSearchHistory();
+    // Keeps `m_query` as a recent search (short ones and repeats are skipped).
+    void rememberSearch();
+
     geode::TextInput* m_search = nullptr;
     bool m_searchEnabled = true;    // off while an overlay covers song select
     cocos2d::CCLabelBMFont* m_countLabel = nullptr;
@@ -449,6 +455,10 @@ protected:
     void buildEmptyState();
     cocos2d::CCNode* m_empty = nullptr;
     std::vector<Button> m_emptyButtons;
+    std::vector<Button> m_historyButtons; // the recent searches' chips
+    cocos2d::CCNode* m_historyRow = nullptr;
+    bool m_historyShown = false;
+    std::vector<std::string> m_searchHistory;
     std::string m_emptyKey;
 
     // The loader shown between pressing play and the level.

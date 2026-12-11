@@ -4,7 +4,7 @@ A calm, system-styled HUD for Geometry Dash's menus and level select.
 
 Grey glass, one accent colour, rounded sheets with hairline edges, a top bar with navigation tabs, a floating dock, and a two-column level select built around a large preview card. Everything is drawn in code and ships in one `.geode` file.
 
-**Version v0.1.7** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
+**Version v0.1.8** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
 
 > [!IMPORTANT]
 > Synthwave UI is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
@@ -31,6 +31,7 @@ Grey glass, one accent colour, rounded sheets with hairline edges, a top bar wit
 - **Every kind of level.** Saved, official, map packs, gauntlets, daily, weekly, event and online lists all use the same two-column screen.
 - **An empty list that explains itself.** A search with no match shows a small sheet with **Clear search** instead of an empty column.
 - **It opens where you left it.** Each kind of level keeps its tab, folder, sort and selected level, so the list comes back to your place after a restart.
+- **Recent searches.** With the search box focused and empty, your last searches show as chips under it. One tap fills the box in.
 - **The wheel only scrolls.** It moves the list or the level details, never a volume.
 
 ### Everywhere else

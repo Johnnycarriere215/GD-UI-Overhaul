@@ -117,8 +117,10 @@ void SongSelect::update(float dt) {
     for (auto& b : m_wedgeButtons) updateButton(b);
     for (auto& b : m_menuItems) updateButton(b);
     for (auto& b : m_emptyButtons) updateButton(b);
+    for (auto& b : m_historyButtons) updateButton(b);
     updateSongCard();
     updateEmptyState();
+    updateSearchHistory();
 }
 
 // --- input ---
@@ -144,7 +146,7 @@ SongSelect::Button* SongSelect::buttonAt(CCPoint world) {
     for (auto& b : m_menuItems) {
         if (hittable(b, world)) return &b;
     }
-    for (auto list : {&m_tabs, &m_buttons, &m_wedgeButtons, &m_emptyButtons}) {
+    for (auto list : {&m_tabs, &m_buttons, &m_wedgeButtons, &m_emptyButtons, &m_historyButtons}) {
         for (auto& b : *list) {
             if (hittable(b, world)) return &b;
         }

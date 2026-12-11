@@ -181,10 +181,19 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
 
     overlay->addSubsection("Parallax");
     // Slider 0..1 covers 0%..8%, in steps of 0.5%. Applies live: the menu reads it every frame.
+    auto still = [mod] { return mod->getSettingValue<bool>("reduce-motion"); };
     auto parallaxRow = [&](char const* name, char const* key, char const* tooltip) {
-        modSlider(name, key, [](double v) { return float(v / 8.0); }, [](float v) { return std::round(v * 16) / 2.0; },
-                  [](float v) { return fmt::format("{}%", std::round(v * 16) / 2.0); })
-            ->setTooltip(tooltip);
+        // While Reduce motion is on, the row reads 0% and a drag writes the saved
+        // value back, so the page never contradicts the switch.
+        auto row = modSlider(name, key,
+            [still](double v) { return still() ? 0.f : float(v / 8.0); },
+            [still, mod, key](float v) {
+                return still() ? mod->getSettingValue<double>(key) : std::round(v * 16) / 2.0;
+            },
+            [](float v) { return fmt::format("{}%", std::round(v * 16) / 2.0); });
+        row->setTooltip(tooltip);
+        row->setNote(SettingsRow::NoteType::Informational, "Off while Reduce motion is on.",
+                     [still] { return still(); });
     };
     parallaxRow("Background parallax", "parallax-background", "How far the background moves with the mouse (on phones, the tilt).");
     parallaxRow("Menu parallax", "parallax-menu", "How far the main menu's buttons move. Less than the background makes them float over it.");

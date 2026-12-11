@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.8
+
+- Recent searches: with the level-select search box focused and empty, your last searches show as chips under it. One tap fills the box in. The list is kept across restarts
+- With **Reduce motion** on, the two parallax sliders now read 0% and say why, instead of showing a value that does nothing
+
 ## v0.1.7
 
 - Level select opens where you left it, even after a restart: the tab, the folder, the sort and the level you had selected are kept for each kind of level

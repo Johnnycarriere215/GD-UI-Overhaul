@@ -301,6 +301,7 @@ void SongSelect::onEnter() {
 
 void SongSelect::onExit() {
     // Where the list and the selection were, for the next visit and next start.
+    rememberSearch();
     songselect::saveRemembered();
     // The loader's filters never outlive it.
     clearMusicEffects();
@@ -381,6 +382,25 @@ void SongSelect::buildFilter() {
         m_noResultsMs = 900; // once the typing stops
     });
     this->addChild(m_search, 5);
+
+    // Recent searches: chips under the box, shown while it is focused and empty.
+    m_historyRow = CCNode::create();
+    m_historyRow->setVisible(false);
+    m_historyRow->setPosition({m_search->getPositionX(), m_search->getPositionY() - 32 * k});
+    this->addChild(m_historyRow, 5);
+    {
+        // Saved as one string, one query per line.
+        auto saved = Mod::get()->getSavedValue<std::string>("search-history", "");
+        size_t at = 0;
+        while (at < saved.size()) {
+            auto end = saved.find('\n', at);
+            auto query = saved.substr(at, end == std::string::npos ? std::string::npos : end - at);
+            if (!query.empty()) m_searchHistory.push_back(query);
+            if (end == std::string::npos) break;
+            at = end + 1;
+        }
+    }
+    buildSearchHistory();
 
     m_countLabel = makeText("", Weight::Regular, 15 * k);
     m_countLabel->setColor(theme::LIGHT1);
@@ -506,6 +526,65 @@ void SongSelect::finishMenu(float width, float height) {
     // Off the right edge of the screen: slide it left.
     float right = m_menu->getPositionX() + width + pad;
     if (right > m_win.width - 6 * k) m_menu->setPositionX(m_win.width - 6 * k - width - pad);
+}
+
+void SongSelect::buildSearchHistory() {
+    if (!m_historyRow) return;
+    m_historyRow->removeAllChildren();
+    m_historyButtons.clear();
+    float k = m_k;
+    // The chips line up with the box's left edge and stop before its right one.
+    float limit = m_search ? m_search->getContentSize().width * std::abs(m_search->getScaleX())
+                           : m_win.width * 0.3f;
+    float x = 0;
+    for (auto const& query : m_searchHistory) {
+        if (m_historyButtons.size() >= 4) break;
+        std::string label = query.size() > 16 ? query.substr(0, 15) + "..." : query;
+        auto& chip = addButton(m_historyButtons, m_historyRow, nullptr, label, {x, 0}, 20 * k, TAB,
+                               [this, query] {
+                                   m_query = query;
+                                   remembered().query = query;
+                                   if (m_search) m_search->setString(query);
+                                   m_idleMs = 0;
+                                   applyFilter();
+                                   updateSearchHistory();
+                               }, 0);
+        float w = chip.node->getContentSize().width;
+        if (x > 0 && x + w > limit) {
+            // No room left under the box: drop this chip and stop.
+            chip.node->removeFromParent();
+            m_historyButtons.pop_back();
+            break;
+        }
+        x += w + 6 * k;
+    }
+}
+
+void SongSelect::updateSearchHistory() {
+    if (!m_historyRow || !m_search) return;
+    bool show = !m_starting && !g_overlayOpen && !m_menu && !m_historyButtons.empty()
+        && m_search->isFocused() && m_search->getString().empty();
+    if (show == m_historyShown) return;
+    m_historyShown = show;
+    m_historyRow->setVisible(show);
+}
+
+void SongSelect::rememberSearch() {
+    auto blank = [](char c) { return c == ' ' || c == '\t'; };
+    std::string query = m_query;
+    while (!query.empty() && blank(query.front())) query.erase(query.begin());
+    while (!query.empty() && blank(query.back())) query.pop_back();
+    if (query.size() < 2) return;
+    std::erase_if(m_searchHistory, [&query](std::string const& s) { return s == query; });
+    m_searchHistory.insert(m_searchHistory.begin(), query);
+    if (m_searchHistory.size() > 8) m_searchHistory.resize(8);
+    std::string joined;
+    for (auto const& s : m_searchHistory) {
+        if (!joined.empty()) joined += '\n';
+        joined += s;
+    }
+    Mod::get()->setSavedValue("search-history", joined);
+    buildSearchHistory();
 }
 
 void SongSelect::closeMenu() {
