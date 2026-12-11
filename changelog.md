@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.5
+
+- Corrected what the docs say the release file holds: one package with the Windows, Android 32 and Android 64 builds, so the same download works on a PC and on a phone. The mod's about page in Geode says it too
+- The download links go to the releases page, because the newest release is marked pre-release and so is never the one GitHub calls "latest"
+- No screen or control changed in this version
+
 ## v0.1.4
 
 - New look: neutral grey surfaces and white headings with one blue accent, rounded plates instead of bevelled neon ones, on the menu buttons, the top bar, the dock, level select, the overlays and the dialogs

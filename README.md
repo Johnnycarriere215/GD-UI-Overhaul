@@ -4,7 +4,7 @@ A calm, system-styled HUD for Geometry Dash's menus and level select.
 
 Grey glass, one accent colour, rounded sheets with hairline edges, a top bar with navigation tabs, a floating dock, and a two-column level select built around a large preview card. Everything is drawn in code and ships in one `.geode` file.
 
-**Version v0.1.4** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
+**Version v0.1.5** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
 
 > [!IMPORTANT]
 > Synthwave UI is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
@@ -59,7 +59,7 @@ The HTML sources are in [`docs/mockups/`](docs/mockups/), so the layout can be o
 ## Install
 
 1. Install **Geode 6.1.0** and **Image Plus** through Geode.
-2. Download `johnnycarriere.synthwave-ui.geode` from the [latest release](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases/latest).
+2. Open the [releases page](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) and download `johnnycarriere.synthwave-ui.geode` from the release at the top, which is the newest.
 3. Put the file in GD's `geode/mods/` folder, or use Geode's **Install From File**.
 4. Start Geometry Dash.
 
