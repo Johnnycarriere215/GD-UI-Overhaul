@@ -19,6 +19,6 @@ Everything is drawn at runtime from bundled resources. No vanilla assets, sprite
 
 ## Requirements
 
-Geometry Dash 2.2091, Geode 6.1.0, Image Plus. Windows and Android are supported; the release asset is the Windows build.
+Geometry Dash 2.2091, Geode 6.1.0, Image Plus. Windows and Android are supported, and one release file holds all three builds (Windows, Android 32 and Android 64). macOS is not supported.
 
 This is a personal fork. It never contacts or installs releases from the upstream Lazer UI repository.

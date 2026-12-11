@@ -65,6 +65,8 @@ The HTML sources are in [`docs/mockups/`](docs/mockups/), so the layout can be o
 
 Step-by-step Windows and Android instructions are in [INSTALL.md](INSTALL.md).
 
+**One file covers every supported platform.** The released `.geode` holds three builds in one package: Windows, Android 32 and Android 64. The same download works on a PC and on a phone. macOS is not supported.
+
 ### Turn it off or remove it
 
 - **Off for now:** Settings → *Enable Synthwave UI* off. GD's own menus come back the next time the menu loads.
@@ -141,7 +143,7 @@ If a conflict shows up, switch *Enable Synthwave UI* off: GD's own screens come 
 ## Known limits
 
 - The screenshots are design previews, not in-game captures.
-- The release asset is the Windows build. Android is built by the same workflow (`synthwave-ui` artifact); macOS is not supported, because GD 2.2091's Mac bindings are incomplete.
+- One release file covers every supported platform: Windows, Android 32 and Android 64. macOS is not supported, because GD 2.2091's Mac bindings are incomplete.
 - Buttons that another mod adds long after the menu has loaded need a menu reload before they show up in the tray.
 - On 4:3 or very small windows some optional bar items and level-select footer helpers hide on purpose, so nothing overlaps. Search, Play, the level page, the dock and the palette stay.
 - This is an alpha. Back up your save before you try it, and report crashes with the log.

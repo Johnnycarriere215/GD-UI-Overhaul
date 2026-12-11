@@ -1,6 +1,6 @@
 # Installing Synthwave UI
 
-Synthwave UI is not on Geode's mod index, so you won't find it in Geode's in-game mod browser. You download one file from GitHub and install it yourself. This page walks through it step by step for **Windows**, **Android** and **macOS**.
+Synthwave UI is not on Geode's mod index, so you won't find it in Geode's in-game mod browser. You download one file from GitHub and install it yourself. This page walks through it step by step for **Windows** and **Android**, and says what to do on **macOS**.
 
 > [!WARNING]
 > Synthwave UI is an **alpha** for testing and can crash. Back up your save first (GD's account page: **Save**, or copy your save files), and report crashes with the crash log (see [When something goes wrong](#when-something-goes-wrong)).
@@ -27,7 +27,7 @@ iOS isn't supported.
 
 ## Step 1: download the mod
 
-There is **one file for every platform**: `johnnycarriere.synthwave-ui.geode`. The same file works on Windows, Android and macOS.
+There is **one file for every supported platform**: `johnnycarriere.synthwave-ui.geode`. It holds three builds in one package (Windows, Android 32 and Android 64), so the same download works on a PC and on a phone. macOS is not supported; see [macOS](#macos).
 
 1. Open the [Releases page](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases).
 2. The release at the **top** is the newest. They're all marked "Pre-release", which is normal for this mod.
@@ -124,7 +124,7 @@ Continue with [First start](#first-start).
 
 ## macOS
 
-This fork builds **Windows and Android only**. GD 2.2091's macOS bindings are still incomplete upstream, so no Mac build is provided here. On a Mac, use the upstream [Lazer UI v0.6.4](https://github.com/kamol1dn/GD-lazer/releases) with GD 2.2081 and Geode 5 instead.
+This fork builds **Windows and Android only**. GD 2.2091's macOS bindings are still incomplete upstream, so the release file has no Mac build in it. On a Mac, use the upstream [Lazer UI v0.6.4](https://github.com/kamol1dn/GD-lazer/releases) with GD 2.2081 and Geode 5 instead.
 
 ## First start
 
