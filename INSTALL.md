@@ -30,7 +30,7 @@ iOS isn't supported.
 There is **one file for every supported platform**: `johnnycarriere.synthwave-ui.geode`. It holds three builds in one package (Windows, Android 32 and Android 64), so the same download works on a PC and on a phone. macOS is not supported; see [macOS](#macos).
 
 1. Open the [Releases page](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases).
-2. The release at the **top** is the newest. They're all marked "Pre-release", which is normal for this mod.
+2. The release at the **top** is the newest, and it is marked **Latest**.
 3. Under that release, open **Assets** and click `johnnycarriere.synthwave-ui.geode` to download it.
 
 Keep the file's name and its `.geode` ending. If your browser saved it as `johnnycarriere.synthwave-ui.geode.zip`, rename it back to `johnnycarriere.synthwave-ui.geode`.

@@ -108,5 +108,7 @@ jobs:
           tag_name: ${{ steps.tag.outputs.name }}
           target_commitish: ${{ github.sha }}
           files: out/*.geode
-          prerelease: true
+          # A real release, so GitHub marks it Latest and the download links
+          # always reach the newest build.
+          prerelease: false
           body_path: notes.md

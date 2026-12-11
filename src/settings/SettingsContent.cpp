@@ -501,6 +501,12 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
     overlay->addRow(FormButtonRow::create("Open classic GD settings", w, k, [menu] { menu->onOptions(nullptr); }));
     overlay->addSubsection("Misc");
     addGD(95);
+    // The version Geode loaded: the first thing to ask for in a bug report.
+    overlay->addSubsection("About");
+    overlay->addRow(InfoRow::create(w, k, icon::CIRCLE_INFO,
+        [] { return fmt::format("Synthwave UI {}", Mod::get()->getVersion().toVString()); },
+        [] { return "the version Geode loaded. Say it with a bug report."; }
+    ));
     // Whatever this GD version (or another mod) adds that isn't placed above.
     overlay->addSubsection("More GD options");
     size_t unplaced = 0;
