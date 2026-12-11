@@ -5,10 +5,10 @@
 
 namespace lazer {
 
-// The synthwave sky behind the menus: a deep indigo gradient, a magenta sun
-// with retro slits, a perspective neon grid scrolling towards the viewer, and
-// low-poly pyramids on the right. Purely procedural, so it needs no bundled
-// textures and vanishes with the mod.
+// The backdrop behind the menus: a calm charcoal wash, a little darker at the
+// bottom, with a wide soft light from above and a few faint points. Purely
+// procedural, so it needs no bundled textures and vanishes with the mod.
+// (The class keeps its old name; the neon sky is gone.)
 class SynthwaveBackdrop : public cocos2d::CCNode {
 public:
     static SynthwaveBackdrop* create();

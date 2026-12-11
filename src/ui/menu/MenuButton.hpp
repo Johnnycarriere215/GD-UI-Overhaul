@@ -9,10 +9,10 @@
 
 namespace lazer {
 
-// A sheared main-menu button, after osu.Game/Screens/Menu/MainMenuButton.cs.
-// Its width animates (0 -> full -> 1.5x on hover -> 2x on click) and the
-// ButtonSystem lays buttons out by their *current* width every frame, which is
-// what makes the row unfold out from behind the logo.
+// A main-menu button, after osu.Game/Screens/Menu/MainMenuButton.cs: a rounded
+// plate with an icon over its name. Its width animates (0 -> full -> 1.5x on
+// hover -> 2x on click) and the ButtonSystem lays buttons out by their *current*
+// width every frame, which is what makes the row unfold out from behind the logo.
 class MenuButton : public cocos2d::CCNode, public cocos2d::CCTouchDelegate {
 public:
     enum class State { Contracted, Expanded, Exploded };
@@ -20,7 +20,6 @@ public:
     struct Style {
         float width;
         float height;
-        float wedge; // horizontal shear offset between bottom and top edge
     };
 
     static MenuButton* create(

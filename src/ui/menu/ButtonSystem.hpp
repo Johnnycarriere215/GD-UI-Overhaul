@@ -87,8 +87,9 @@ protected:
     // Sizes in GD units, scaled from osu's 768px-tall layout.
     float m_buttonWidth = 0;
     float m_barHeight = 0;
-    float m_wedge = 0;
+    float m_gap = 0; // between two plates
     float m_logoRadius = 0;
+    float m_facadeHalf = 0; // half the logo's room in the flow: where the row starts
     cocos2d::CCPoint m_center;
     cocos2d::CCPoint m_logoTarget;
 

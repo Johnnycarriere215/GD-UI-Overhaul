@@ -182,23 +182,36 @@ bool LazerMenuLayer::init() {
         showScene(lazer::SongSelect::onlineScene(lazer::browse::searchRequest("")));
     });
 
-    toolbar->addLeft({lazer::makeIcon(icon::GEAR, 1), "settings", [this] { this->toggleSettings(); }});
-    // Home closes whatever is open (like osu!'s CloseAllOverlays); with nothing open, back one menu.
-    toolbar->addLeft({lazer::makeIcon(icon::HOUSE, 1), "home", [this, buttons] {
-        if (!this->closeAllOverlays()) buttons->back();
-    }});
+    // The header's navigation tabs, as in the reference: the page that is open
+    // is lit gold, and taps go straight to the page.
+    int tabPlay = toolbar->addTab("Play", "level select", [this] {
+        this->closeAllOverlays();
+        showScene(lazer::SongSelect::scene(lazer::levels::Kind::Classic));
+    });
+    toolbar->addTab("Icons", "garage", [this] { this->onGarage(nullptr); });
+    int tabQuests = toolbar->addTab("Quests", "quests", [this] { this->toggleQuests(); });
+    int tabStats = toolbar->addTab("Stats", "statistics", [this] { this->toggleStats(); });
     // Gauntlets open as song select's pack list (each with its five levels);
     // back from it lands on the menu you left.
-    toolbar->addLeft({lazer::makeIcon(icon::FIST, 1), "gauntlets", [this] {
+    toolbar->addTab("Gauntlets", "gauntlets", [this] {
         lazer::quips::say("gauntlets", 0.6f);
         g_returnState = m_fields->buttons ? m_fields->buttons->getState() : ButtonSystem::State::TopLevel;
         showScene(lazer::SongSelect::gauntletScene());
-    }});
+    });
     // Map packs open as song select's pack list; back from it lands on the menu you left.
-    toolbar->addLeft({lazer::makeIcon(icon::BOXES, 1), "map packs", [this] {
+    toolbar->addTab("Packs", "map packs", [this] {
         g_returnState = m_fields->buttons ? m_fields->buttons->getState() : ButtonSystem::State::TopLevel;
         showScene(lazer::SongSelect::scene(lazer::levels::Kind::MapPacks));
-    }});
+    });
+    int tabSettings = toolbar->addTab("Settings", "settings", [this] { this->toggleSettings(); });
+    // A page open over the menu lights its own tab; otherwise PLAY is the page.
+    toolbar->setActiveTabProvider([this, tabPlay, tabQuests, tabStats, tabSettings]() -> int {
+        auto& f = m_fields;
+        if (f->quests && f->quests->isOpen()) return tabQuests;
+        if (f->stats && f->stats->isOpen()) return tabStats;
+        if (f->settings && f->settings->isOpen()) return tabSettings;
+        return tabPlay;
+    });
 
     bool statusBar = mod->getSettingValue<bool>("status-bar");
     buttons->setStateCallback([toolbar, statusBar](ButtonSystem::State state) {
@@ -223,21 +236,21 @@ bool LazerMenuLayer::init() {
         auto dock = lazer::BottomDock::create(k);
         dock->setID("bottom-dock"_spr);
         this->addChild(dock, 21);
-        dock->add({lazer::makeIcon(icon::SHIRT, 1), "ICON KIT", "1", [this] { this->onGarage(nullptr); }});
-        dock->add({lazer::makeIcon(icon::PEN, 1), "LEVEL EDITOR", "2", [this] {
+        dock->add({lazer::makeIcon(icon::SHIRT, 1), "Icon kit", "1", [this] { this->onGarage(nullptr); }});
+        dock->add({lazer::makeIcon(icon::PEN, 1), "Editor", "2", [this] {
             g_returnState = m_fields->buttons ? m_fields->buttons->getState() : ButtonSystem::State::TopLevel;
             creatorAction(&CreatorLayer::onMyLevels);
         }});
-        dock->add({lazer::makeIcon(icon::RANKING_STAR, 1), "LEADERBOARDS", "3", [this] {
+        dock->add({lazer::makeIcon(icon::RANKING_STAR, 1), "Ranks", "3", [this] {
             this->toggleLeaderboards();
         }});
-        dock->add({lazer::makeIcon(icon::GLOBE, 1), "COMMUNITY", "4", [this] {
+        dock->add({lazer::makeIcon(icon::GLOBE, 1), "Online", "4", [this] {
             showScene(lazer::SongSelect::onlineScene(lazer::browse::searchRequest("")));
         }});
-        dock->add({lazer::makeIcon(icon::GEAR, 1), "SETTINGS", "5", [this] { this->toggleSettings(); }});
+        dock->add({lazer::makeIcon(icon::GEAR, 1), "Settings", "5", [this] { this->toggleSettings(); }});
         // Touch entry point for the palette: phones have no Ctrl+K.
         if (mod->getSettingValue<bool>("command-palette")) {
-            dock->add({lazer::makeIcon(icon::KEYBOARD, 1), "PALETTE", "", [this] {
+            dock->add({lazer::makeIcon(icon::KEYBOARD, 1), "Palette", "", [this] {
                 if (m_fields->palette) m_fields->palette->open();
             }});
         }

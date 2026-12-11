@@ -173,12 +173,19 @@ void StatsOverlay::build() {
 // --- pieces ---
 
 float StatsOverlay::addSection(std::string const& title, float y) {
-    y += 18 * m_k;
-    auto label = makeText(title, Weight::SemiBold, 22 * m_k);
+    y += 20 * m_k;
+    // A quiet system-style heading: white sentence case, a hairline under it.
+    auto label = makeText(capitalized(title), Weight::SemiBold, 20 * m_k);
+    label->setColor(theme::TEXT);
     label->setAnchorPoint({0, 1});
     label->setPosition({m_pad, -y});
     m_scroll->content()->addChild(label);
-    return y + label->getScaledContentSize().height + 12 * m_k;
+    float height = label->getScaledContentSize().height;
+    auto rule = RoundedBox::create({40 * m_k, 1.f * m_k}, 0.5f * m_k, theme::withAlpha(theme::TEXT, 40));
+    rule->setAnchorPoint({0, 1});
+    rule->setPosition({m_pad, -y - height - 4 * m_k});
+    m_scroll->content()->addChild(rule);
+    return y + height + 16 * m_k;
 }
 
 CCNode* StatsOverlay::makeTileIcon(Tile const& tile, float size) {
@@ -204,7 +211,8 @@ float StatsOverlay::addHeroRow(std::vector<Tile> const& tiles, float y) {
     float height = 124 * m_k;
     for (int i = 0; i < n; i++) {
         auto const& t = tiles[i];
-        auto box = RoundedBox::create({width, height}, 10 * m_k, m_scheme.background4());
+        auto box = RoundedBox::create({width, height}, 12 * m_k, m_scheme.background4());
+        box->setBorder(1.f * m_k, theme::withAlpha(theme::TEXT, 22));
         box->setShadow(10 * m_k, {0, 0, 0, 60});
         box->setAnchorPoint({0, 1});
         box->setPosition({m_pad + i * (width + m_gap), -y});
@@ -215,6 +223,7 @@ float StatsOverlay::addHeroRow(std::vector<Tile> const& tiles, float y) {
             box->addChild(icon);
         }
         auto value = makeText("0", Weight::Bold, 30 * m_k);
+        value->setColor(theme::TEXT);
         value->setPosition({width / 2, height / 2 - 12 * m_k});
         box->addChild(value);
         m_counters.push_back({value, t.value, t.decimals});
@@ -234,6 +243,7 @@ float StatsOverlay::addTileGrid(std::vector<Tile> const& tiles, int columns, flo
         auto const& t = tiles[i];
         int row = int(i) / columns, col = int(i) % columns;
         auto box = RoundedBox::create({width, height}, 8 * m_k, m_scheme.background4());
+        box->setBorder(1.f * m_k, theme::withAlpha(theme::TEXT, 18));
         box->setAnchorPoint({0, 1});
         box->setPosition({m_pad + col * (width + m_gap), -(y + row * (height + m_gap))});
         m_scroll->content()->addChild(box);

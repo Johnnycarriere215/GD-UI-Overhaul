@@ -31,6 +31,7 @@ protected:
     bool init(cocos2d::CCNode* icon, std::string const& tooltip, float height, std::function<void()> action);
     bool containsWorldPoint(cocos2d::CCPoint p);
     bool interactive();
+    void clampTooltip();
 
     std::function<void()> m_action;
     RoundedBox* m_hoverBg = nullptr;
@@ -45,9 +46,13 @@ protected:
     bool m_enabled = true;
 };
 
-// osu!'s top toolbar (osu.Game/Overlays/Toolbar/Toolbar.cs), shown while the
-// button system is open. Gathers GD's side/bottom menu buttons, including
-// buttons other mods added there, so nothing is lost when they're hidden.
+class ToolbarTab;
+
+// osu!'s top toolbar (osu.Game/Overlays/Toolbar/Toolbar.cs) in the reference's
+// HUD dress, shown while the button system is open: the player badge, a strip
+// of upper-case navigation tabs (the open page's tab lit gold), the currency
+// chips and the right-hand metrics. Gathers GD's side/bottom menu buttons,
+// including buttons other mods added there, so nothing is lost when hidden.
 class Toolbar : public cocos2d::CCNode {
 public:
     struct Item {
@@ -60,6 +65,13 @@ public:
 
     void addLeft(Item item);
     void addRight(Item item);
+
+    // A navigation tab: upper-case label in a bevelled chip, lit gold while its
+    // page is open. Returns the tab's index, for setActiveTab().
+    int addTab(std::string const& label, std::string const& tooltip, std::function<void()> action);
+    void setActiveTab(int index) { m_activeTab = index; }
+    // Asked every frame: which tab is open right now (-1 for none).
+    void setActiveTabProvider(std::function<int()> provider) { m_activeTabProvider = std::move(provider); }
     // User section at the far right: name + avatar circle (`avatar` is drawn
     // inside it, e.g. the player's icon; nullptr shows a generic user glyph).
     void setUser(std::string const& name, cocos2d::CCNode* avatar, std::function<void()> action);
@@ -68,6 +80,7 @@ public:
     void hide();
     float height() const { return m_height; }
     // What the search pill in the status bar does (the level search).
+    void setActiveTabFromPage() { if (m_activeTabProvider) m_activeTab = m_activeTabProvider(); }
     void setSearch(std::function<void()> action);
     // Whether a panel or overlay sits under the bar right now: the shadow under
     // the bar then hides, so it doesn't darken the top of that panel.
@@ -84,6 +97,9 @@ protected:
     cocos2d::CCNode* m_content = nullptr;
     std::vector<ToolbarButton*> m_left;
     std::vector<ToolbarButton*> m_right;
+    std::vector<ToolbarTab*> m_tabs;
+    int m_activeTab = -1;
+    std::function<int()> m_activeTabProvider;
     cocos2d::CCNode* m_user = nullptr;
     cocos2d::CCLabelBMFont* m_clock = nullptr;
     cocos2d::CCLabelBMFont* m_running = nullptr;

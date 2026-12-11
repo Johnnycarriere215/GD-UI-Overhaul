@@ -66,7 +66,7 @@ bool CommandPalette::init(std::vector<Item> items) {
     float rows = static_cast<float>(std::max<size_t>(1, m_items.size()));
     m_k = std::clamp(std::min(unitScale(), (win.height * 0.84f) / (140.f + 44.f * rows)), 0.78f, 2.f);
 
-    m_dim = CCLayerColor::create({4, 5, 14, 185}, win.width, win.height);
+    m_dim = CCLayerColor::create({0, 0, 0, 185}, win.width, win.height);
     this->addChild(m_dim);
 
     m_panelW = std::min(PANEL_WIDTH * m_k, win.width - 40 * m_k);

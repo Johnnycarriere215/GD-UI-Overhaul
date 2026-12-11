@@ -2,6 +2,8 @@
 
 #include "Theme.hpp"
 
+#include <algorithm>
+
 using namespace cocos2d;
 
 namespace lazer {
@@ -175,12 +177,13 @@ bool RoundedBox::init(CCSize size, float radius, ccColor4B color) {
     return true;
 }
 
-RoundedBox* RoundedBox::plate(CCSize size, float k, float chamfer) {
-    auto box = RoundedBox::create(size, 0, theme::withAlpha(theme::PLATE_TOP, 238));
-    box->setChamfer(chamfer * k);
+// A soft grey sheet: large rounded corners (no cut-off corners any more), a
+// hairline edge and a wide, very soft shadow. `radius` is in 768-px units.
+RoundedBox* RoundedBox::plate(CCSize size, float k, float radius) {
+    auto box = RoundedBox::create(size, std::max(6.f, radius * k), theme::withAlpha(theme::PLATE_TOP, 238));
     box->setVerticalGradient(theme::withAlpha(theme::PLATE_TOP, 240), theme::withAlpha(theme::PLATE_BOTTOM, 246));
-    box->setBorder(1.6f * k, theme::PLATE_EDGE);
-    box->setShadow(14 * k, {0, 0, 0, 120});
+    box->setBorder(std::max(1.f, 1.f * k), theme::PLATE_EDGE);
+    box->setShadow(22 * k, {0, 0, 0, 110});
     return box;
 }
 

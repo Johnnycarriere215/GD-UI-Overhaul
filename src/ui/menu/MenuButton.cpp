@@ -21,6 +21,14 @@ namespace {
     // Used when nothing is playing, so hover still has some life (120 BPM).
     constexpr float FALLBACK_BEAT_MS = 500.f;
 
+    // The plate is glass, not paint: the menu's waves show faintly through it.
+    constexpr GLubyte PLATE_ALPHA = 228;
+
+    // Where the icon and the name sit, as parts of the plate's height: the icon
+    // centred above the name, and the pair lifted so the block reads centred.
+    constexpr float ICON_Y = 0.12f;
+    constexpr float CONTENT_LIFT = 0.07f;
+
     GLubyte toByte(float a) { return static_cast<GLubyte>(std::clamp(a, 0.f, 1.f) * 255.f); }
 }
 
@@ -46,22 +54,20 @@ bool MenuButton::init(
     m_color = color;
     m_callback = std::move(callback);
 
-    m_bg = RoundedBox::create({0, style.height}, 0, {color.r, color.g, color.b, 255});
-    // The reference's tabs: a bevelled plate, lit from the top, with a thin
-    // cyan outline that reads against the menu behind it.
-    m_bg->setChamfer(style.height * 0.15f);
-    m_bg->setBorder(1.4f, theme::withAlpha(theme::NEON_CYAN, 80));
+    m_bg = RoundedBox::create({0, style.height}, style.height * 0.3f, {color.r, color.g, color.b, PLATE_ALPHA});
+    // A soft rounded plate with a hairline edge, lit from the top: no bevel, no
+    // shear, no neon outline.
+    m_bg->setBorder(1.f, theme::withAlpha(theme::TEXT, 34));
     m_bg->setShadow(style.height * 0.08f, {0, 0, 0, 51});
-    m_bg->setSkewX(CC_RADIANS_TO_DEGREES(std::atan(style.wedge / style.height)));
     this->addChild(m_bg);
 
-    // Content is not sheared, only the background.
+    // The icon and the name, over the plate.
     m_content = CCNode::create();
     this->addChild(m_content, 1);
 
     float h = style.height;
     m_iconHolder = CCNode::create();
-    m_iconHolder->setPosition({0, h * 0.04f + h * 0.08f});
+    m_iconHolder->setPosition({0, h * ICON_Y});
     m_content->addChild(m_iconHolder);
 
     m_icon = makeIcon(icon.c_str(), h * 0.32f);
@@ -76,6 +82,9 @@ bool MenuButton::init(
         m_label->setScale(m_label->getScale() * maxLabel / w);
     }
     m_content->addChild(m_label);
+
+    // The icon and the name sit a little low as a pair: one lift centres them.
+    m_content->setPositionY(h * CONTENT_LIFT);
 
     m_lastBeat = AudioAnalyzer::get().beatIndex();
     this->setVisible(false);
@@ -126,9 +135,8 @@ bool MenuButton::acceptsInput() {
 
 bool MenuButton::containsWorldPoint(CCPoint p) {
     auto local = this->convertToNodeSpace(p);
-    // Undo the shear, then it's a plain rectangle check.
-    float x = local.x - local.y * (m_style.wedge / m_style.height);
-    return std::abs(x) <= m_width.get() / 2 && std::abs(local.y) <= m_style.height / 2;
+    // The plate is a plain rectangle centred on the button.
+    return std::abs(local.x) <= m_width.get() / 2 && std::abs(local.y) <= m_style.height / 2;
 }
 
 void MenuButton::setHovered(bool hovered) {
@@ -222,9 +230,11 @@ void MenuButton::update(float dt) {
         static_cast<GLubyte>(m_color.b * f),
         static_cast<GLubyte>(51 + 89 * f),
     });
-    ccColor4B base {m_color.r, m_color.g, m_color.b, 255};
-    auto top = theme::lerp(base, {255, 255, 255, 255}, 0.16f + 0.4f * f);
-    auto bottom = theme::lerp(base, {0, 0, 0, 255}, 0.34f);
+    ccColor4B base {m_color.r, m_color.g, m_color.b, PLATE_ALPHA};
+    // Lit from the top: a white wash that grows under the pointer, over a plate
+    // that stays see-through at both ends.
+    auto top = theme::lerp(base, {255, 255, 255, 240}, 0.16f + 0.4f * f);
+    auto bottom = theme::lerp(base, {0, 0, 0, PLATE_ALPHA}, 0.34f);
     m_bg->setVerticalGradient(top, bottom);
     m_bg->setOpacity(toByte(alpha));
 
@@ -236,7 +246,7 @@ void MenuButton::update(float dt) {
     m_iconHolder->setScaleX(m_iconScaleX);
     m_iconHolder->setScaleY(m_iconScaleY);
     m_iconHolder->setRotation(m_iconRotation);
-    m_iconHolder->setPositionY(m_style.height * 0.12f + m_iconY.get());
+    m_iconHolder->setPositionY(m_style.height * ICON_Y + m_iconY.get());
     // Pressing the button pulls the whole face in a touch.
     m_content->setScale(1.f - 0.035f * std::clamp(m_press.get(), 0.f, 1.f));
 }

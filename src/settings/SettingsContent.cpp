@@ -151,6 +151,14 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
                 "player-icon-colors", NEXT_MENU);
     modToggle("Main menu bottom text", "menu-bottom-text", "The line along the bottom of the main menu.");
 
+    overlay->addSubsection("Top bar");
+    // What the bar may show at all. Each also hides on its own when the window
+    // is too narrow to hold everything; these switches turn them off for good.
+    modToggle("Navigation tabs", "bar-tabs",
+              "Play, Icons, Quests, Stats, Gauntlets, Packs and Settings, with the open page's tab lit.");
+    modToggle("Clock", "bar-clock", "The wall clock and the session timer.");
+    modToggle("Currency chips", "bar-currencies", "Stars, orbs, diamonds, moons and keys at the right of the bar.");
+
     overlay->addSubsection("Background");
     untilReload(modToggle("Synthwave backdrop", "synthwave-background",
               "Neon perspective grid, horizon glow and pyramid silhouettes behind the menus."),
@@ -315,11 +323,6 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
     ));
     modSlider("Interface sounds", "ui-sound-volume",
               [](double v) { return float(v / 100); }, [](float v) { return std::round(v * 100); }, percent);
-#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_MACOS)
-    modToggle("Scroll to change volume", "scroll-volume",
-              "The mouse wheel turns the music up and down wherever nothing else scrolls, and anywhere in the menus with Alt held. Scroll over the effects or interface meter to change that one.");
-#endif
-
     overlay->addSubsection("Menu music");
     untilReload(modToggle("Play level songs in the menu", "music-player",
               "Plays your downloaded levels' songs instead of the menu theme, with the level's thumbnail as the background. Applies the next time the menu loads."),

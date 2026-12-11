@@ -4,9 +4,9 @@
 #include "../../audio/Sfx.hpp"
 #include "../core/MenuCursor.hpp"
 #include "../core/Theme.hpp"
+#include "../core/WheelRouting.hpp"
 #include "../overlays/CommandPalette.hpp"
 #include "../overlays/Dialog.hpp"
-#include "../overlays/VolumeOverlay.hpp"
 
 #include <algorithm>
 
@@ -116,7 +116,9 @@ void SongSelect::update(float dt) {
     for (auto& b : m_buttons) updateButton(b);
     for (auto& b : m_wedgeButtons) updateButton(b);
     for (auto& b : m_menuItems) updateButton(b);
+    for (auto& b : m_emptyButtons) updateButton(b);
     updateSongCard();
+    updateEmptyState();
 }
 
 // --- input ---
@@ -142,7 +144,7 @@ SongSelect::Button* SongSelect::buttonAt(CCPoint world) {
     for (auto& b : m_menuItems) {
         if (hittable(b, world)) return &b;
     }
-    for (auto list : {&m_tabs, &m_buttons, &m_wedgeButtons}) {
+    for (auto list : {&m_tabs, &m_buttons, &m_wedgeButtons, &m_emptyButtons}) {
         for (auto& b : *list) {
             if (hittable(b, world)) return &b;
         }
@@ -293,7 +295,7 @@ bool SongSelect::scrollWheel(float y, float) {
     // Over the preview card it scrolls the details (when there's more of them
     // than fits); anywhere else it scrolls the level list, even where there's
     // no list left to move, so a spin can't turn the volume down instead.
-    volume::markWheelHandled();
+    wheel::markWheelHandled();
     auto mouse = geode::cocos::getMousePos();
     if (m_details && m_details->containsWorldPoint(mouse) && m_details->maxScroll() > 0) {
         return m_details->scrollWheel(y, 0);

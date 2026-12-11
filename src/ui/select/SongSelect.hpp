@@ -444,6 +444,13 @@ protected:
     bool m_starting = false;
     bool m_refreshPending = false;
 
+    // The empty list's sheet: why nothing shows, and the way out.
+    void updateEmptyState();
+    void buildEmptyState();
+    cocos2d::CCNode* m_empty = nullptr;
+    std::vector<Button> m_emptyButtons;
+    std::string m_emptyKey;
+
     // The loader shown between pressing play and the level.
     cocos2d::CCNode* m_loader = nullptr;
     cocos2d::CCNode* m_loaderMeta = nullptr;

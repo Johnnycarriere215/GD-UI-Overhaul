@@ -136,7 +136,7 @@ void showOfficialLevelPage(levels::Entry const& entry, std::function<void()> pla
     layer->autorelease();
     layer->setKeypadEnabled(true);
     layer->page = page;
-    layer->addChild(CCLayerColor::create({15, 18, 23, 255}));
+    layer->addChild(CCLayerColor::create({12, 12, 13, 255}));
     layer->addChild(page, 1);
     auto scene = CCScene::create();
     scene->addChild(layer);

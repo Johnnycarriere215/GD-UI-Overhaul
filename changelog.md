@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.4
+
+- New look: neutral grey surfaces and white headings with one blue accent, rounded plates instead of bevelled neon ones, on the menu buttons, the top bar, the dock, level select, the overlays and the dialogs
+- The main menu plates are glass now: the waves show faintly through them, and the icon and name read centred instead of sitting low
+- Fixed the main menu buttons running into each other: their plates are no longer sheared, so each one takes its own width with a small gap, and a crowded row keeps a margin at the window edge
+- Tooltips in the top bar stay inside the window: near an edge the bubble slides back instead of being cut off
+- Fixed the top bar's currency chips overlapping when a count grew to five digits
+- New **Top bar** switches: the tabs, the clock and the currency chips can each be turned off
+- A search with no matches shows a sheet in the level list with a **Clear search** button, instead of an empty list
+- The mouse wheel no longer changes a volume anywhere: with the volume meters unreachable, the overlay was removed and only its wheel routing is left (`src/ui/core/WheelRouting`)
+
 ## v0.1.3
 
 - Added a fourth HUD accent, **GD**: classic Geometry Dash blue glass, blue/pink neon, green highlights and blue selection fills, for nostalgia

@@ -71,7 +71,8 @@ bool WaveOverlay::init(float topInset, theme::Scheme scheme, char const* icon,
     m_content->addChild(headerBg, 0);
     // The header's own life: a wash of the scheme's colour to the right and
     // osu!'s triangles drifting up through it (kept inside the band).
-    auto wash = CCLayerGradient::create({0, 0, 0, 0}, scheme.get(0.35f, 0.22f), {1, -0.35f});
+    // A faint white wash at the foot of the page: no hue, just depth.
+    auto wash = CCLayerGradient::create({0, 0, 0, 0}, theme::withAlpha(theme::TEXT, 10), {1, -0.35f});
     wash->setContentSize({win.width, headerH});
     wash->setPosition({0, m_height - headerH});
     m_content->addChild(wash, 0);
@@ -83,27 +84,34 @@ bool WaveOverlay::init(float topInset, theme::Scheme scheme, char const* icon,
     triangles->setPosition({0, m_height - headerH});
     m_content->addChild(triangles, 1);
 
-    // A thin accent line under the header.
-    auto accent = CCLayerColor::create(scheme.highlight1());
-    accent->setContentSize({win.width, 2 * m_k});
+    // A hairline under the header, as on a system sheet's navigation bar.
+    auto accent = CCLayerColor::create(theme::withAlpha(theme::TEXT, 34));
+    accent->setContentSize({win.width, 1 * m_k});
     accent->setPosition({0, m_height - headerH});
     m_content->addChild(accent, 1);
 
     float pad = HORIZONTAL_PADDING * m_k;
-    auto iconLabel = makeIcon(icon, 34 * m_k * textScale);
-    iconLabel->setColor(theme::rgb(scheme.highlight1()));
-    iconLabel->setAnchorPoint({0, 0.5f});
-    iconLabel->setPosition({pad, m_height - headerH / 2});
-    m_content->addChild(iconLabel, 1);
+    // The icon sits in a soft rounded tile; the accent only marks the icon.
+    float chip = 44 * m_k * textScale;
+    auto chipBg = RoundedBox::create({chip, chip}, 12 * m_k, theme::withAlpha(theme::GLASS_DEEP, 200));
+    chipBg->setBorder(1.f * m_k, theme::withAlpha(theme::TEXT, 26));
+    chipBg->setAnchorPoint({0, 0.5f});
+    chipBg->setPosition({pad, m_height - headerH / 2});
+    m_content->addChild(chipBg, 1);
+    auto iconLabel = makeIcon(icon, 24 * m_k * textScale);
+    iconLabel->setColor(theme::rgb(theme::NEON_CYAN));
+    iconLabel->setPosition({chip / 2, chip / 2});
+    chipBg->addChild(iconLabel, 1);
 
-    float textX = pad + iconLabel->getScaledContentSize().width + 16 * m_k;
-    auto titleLabel = makeText(title, Weight::Regular, 36 * m_k * textScale);
+    float textX = pad + chip + 16 * m_k;
+    auto titleLabel = makeText(capitalized(title), Weight::SemiBold, 32 * m_k * textScale);
+    titleLabel->setColor(theme::TEXT);
     titleLabel->setAnchorPoint({0, 0});
     titleLabel->setPosition({textX, m_height - headerH / 2 - 2 * m_k});
     m_content->addChild(titleLabel, 1);
 
     auto descLabel = makeText(description, Weight::Regular, 18 * m_k * textScale);
-    descLabel->setColor(theme::rgb(scheme.content2()));
+    descLabel->setColor(theme::MUTED);
     descLabel->setAnchorPoint({0, 1});
     descLabel->setPosition({textX, m_height - headerH / 2 - 4 * m_k});
     m_content->addChild(descLabel, 1);
@@ -111,10 +119,11 @@ bool WaveOverlay::init(float topInset, theme::Scheme scheme, char const* icon,
     // Close button: osu! closes overlays with Escape or a click outside, but
     // phones have neither (and not every phone has a back gesture).
     float closeSize = std::min(44.f * m_k, headerH * 0.6f);
-    m_closeButton = RoundedBox::create({closeSize, closeSize}, closeSize / 2, scheme.background3());
+    m_closeButton = RoundedBox::create({closeSize, closeSize}, closeSize / 2, theme::withAlpha(theme::TEXT, 18));
+    m_closeButton->setBorder(1.f * m_k, theme::withAlpha(theme::TEXT, 40));
     m_closeButton->setPosition({win.width - pad * 0.6f - closeSize / 2, m_height - headerH / 2});
     auto closeIcon = makeIcon(icon::XMARK, closeSize * 0.45f);
-    closeIcon->setColor(theme::rgb(scheme.content1()));
+    closeIcon->setColor(theme::TEXT);
     closeIcon->setPosition({closeSize / 2, closeSize / 2});
     m_closeButton->addChild(closeIcon, 1);
     m_content->addChild(m_closeButton, 3);

@@ -95,6 +95,7 @@ QuestsOverlay::Card QuestsOverlay::makeCard(CCNode* parent, int slot, CCPoint or
     Card card;
     float k = m_k;
     card.bg = RoundedBox::create(size, 14 * k, m_scheme.background4());
+    card.bg->setBorder(1.f * k, theme::withAlpha(theme::TEXT, 26));
     card.bg->setShadow(14 * k, {0, 0, 0, 80});
     card.bg->setAnchorPoint({0, 0});
     card.bg->setPosition(origin);
@@ -102,7 +103,8 @@ QuestsOverlay::Card QuestsOverlay::makeCard(CCNode* parent, int slot, CCPoint or
 
     // What to collect, in a tile on the left.
     float tile = size.height - 28 * k;
-    auto tileBg = RoundedBox::create({tile, tile}, 12 * k, m_scheme.background5());
+    auto tileBg = RoundedBox::create({tile, tile}, 10 * k, m_scheme.background5());
+    tileBg->setBorder(1.f * k, theme::withAlpha(theme::TEXT, 18));
     tileBg->setAnchorPoint({0, 0.5f});
     tileBg->setPosition({14 * k, size.height / 2});
     card.bg->addChild(tileBg, 1);
@@ -113,6 +115,7 @@ QuestsOverlay::Card QuestsOverlay::makeCard(CCNode* parent, int slot, CCPoint or
     float x = 14 * k + tile + 20 * k;
     float right = size.width - 190 * k;
     card.name = makeText("", Weight::SemiBold, 24 * k);
+    card.name->setColor(theme::TEXT);
     card.name->setAnchorPoint({0, 0.5f});
     card.name->setPosition({x, size.height - 28 * k});
     card.bg->addChild(card.name, 1);
@@ -125,7 +128,8 @@ QuestsOverlay::Card QuestsOverlay::makeCard(CCNode* parent, int slot, CCPoint or
 
     // Progress bar.
     card.barWidth = right - x - 70 * k;
-    auto track = RoundedBox::create({card.barWidth, 10 * k}, 5 * k, {255, 255, 255, 28});
+    auto track = RoundedBox::create({card.barWidth, 10 * k}, 5 * k, theme::withAlpha(theme::GLASS_DEEP, 235));
+    track->setBorder(1.f * k, theme::withAlpha(theme::TEXT, 20));
     track->setAnchorPoint({0, 0.5f});
     track->setPosition({x, 26 * k});
     card.bg->addChild(track, 1);

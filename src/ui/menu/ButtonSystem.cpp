@@ -15,7 +15,14 @@ namespace {
     // osu! pixels (see unitScale).
     constexpr float BUTTON_WIDTH = 140.f;
     constexpr float BUTTON_AREA_HEIGHT = 100.f;
-    constexpr float WEDGE_WIDTH = 20.f;
+    // Space between two plates. The plate is no longer sheared, so neighbours
+    // stand side by side instead of overlapping by a wedge.
+    constexpr float BUTTON_GAP = 6.f;
+    // A crowded row keeps this much room at the window edge, so the last plate
+    // never touches it.
+    constexpr float EDGE_GUTTER = 16.f;
+    // osu!'s ButtonArea.Flow sits the group a little left of centre.
+    constexpr float GROUP_SHIFT = 40.f;
 
     constexpr float LOGO_TOPLEVEL_SCALE = 0.5f;
     // LogoTrackingContainer.LogoFacade scale: how much room the logo takes in the flow.
@@ -47,12 +54,13 @@ bool ButtonSystem::init(std::vector<ButtonDef> buttons) {
     float k = unitScale();
     m_buttonWidth = BUTTON_WIDTH * k;
     m_barHeight = BUTTON_AREA_HEIGHT * k;
-    m_wedge = WEDGE_WIDTH * k;
+    m_gap = BUTTON_GAP * k;
     m_logoRadius = win.height * 0.28f;
+    m_facadeHalf = m_logoRadius * LOGO_TOPLEVEL_SCALE * LOGO_FACADE_SCALE;
 
     // Same offset osu! gives ButtonArea.Flow, so the whole group reads as centred.
     float logoFlowSize = m_logoRadius * 2;
-    m_logoTarget = CCPoint(m_center.x + m_wedge * 2 - (m_buttonWidth + logoFlowSize / 4), m_center.y);
+    m_logoTarget = CCPoint(m_center.x + GROUP_SHIFT * k - (m_buttonWidth + logoFlowSize / 4), m_center.y);
 
     m_barHolder = CCNode::create();
     m_barHolder->setPosition(m_center);
@@ -84,15 +92,15 @@ bool ButtonSystem::init(std::vector<ButtonDef> buttons) {
     m_left.push_back({makeButton(back, m_buttonWidth), State::Play, State::Browse});
 
     // A crowded menu (browse) narrows its buttons so the last one still fits
-    // on the screen (osu! lets them run off), down to a limit.
-    float facadeHalf = m_logoRadius * LOGO_TOPLEVEL_SCALE * LOGO_FACADE_SCALE;
-    float room = win.width - (m_logoTarget.x + facadeHalf) - m_wedge;
+    // on the screen (osu! lets them run off), down to a limit: seven of them on
+    // a 4:3 or a phone screen need just over half the normal width.
+    float room = win.width - (m_logoTarget.x + m_facadeHalf) - m_gap - EDGE_GUTTER * k;
     auto widthFor = [&](State state) {
         int count = 0;
         for (auto const& def : buttons) if (def.visibleIn == state && !def.left) count++;
         if (count <= 0) return m_buttonWidth;
-        float fit = (room - m_wedge) / count + m_wedge; // neighbours overlap by one wedge
-        return std::clamp(fit, m_buttonWidth * 0.7f, m_buttonWidth);
+        float fit = (room - (count - 1) * m_gap) / count; // one gap between neighbours
+        return std::clamp(fit, m_buttonWidth * 0.6f, m_buttonWidth);
     };
 
     // osu! flows the submenus' buttons before the top level's, so the top
@@ -121,7 +129,7 @@ MenuButton* ButtonSystem::makeButton(ButtonDef const& def, float width) {
     bool leaves = def.leavesMenu;
     auto button = MenuButton::create(
         def.label, def.icon, def.color,
-        {width, m_barHeight, m_wedge},
+        {width, m_barHeight},
         [this, action, leaves] {
             if (leaves) {
                 State from = m_state;
@@ -280,24 +288,23 @@ bool ButtonSystem::back() {
 
 void ButtonSystem::layoutButtons() {
     // Buttons flow outwards from the logo's resting spot, each taking its
-    // *current* width, with neighbours overlapping by one wedge.
-    float facadeHalf = m_logoRadius * LOGO_TOPLEVEL_SCALE * LOGO_FACADE_SCALE;
+    // *current* width, with a gap between the plates.
     float y = m_center.y;
 
-    float x = m_logoTarget.x + facadeHalf;
+    float x = m_logoTarget.x + m_facadeHalf;
     for (auto& e : m_right) {
         auto b = e.button;
         float w = b->flowWidth();
         b->setPosition({x + w / 2, y});
-        x += w - std::min(w, m_wedge); // folded (zero-width) buttons take no room
+        if (w > 0.5f) x += w + m_gap; // folded (zero-width) buttons take no room
     }
 
-    x = m_logoTarget.x - facadeHalf;
+    x = m_logoTarget.x - m_facadeHalf;
     for (auto& e : m_left) {
         auto b = e.button;
         float w = b->flowWidth();
         b->setPosition({x - w / 2, y});
-        x -= w - std::min(w, m_wedge);
+        if (w > 0.5f) x -= w + m_gap;
     }
 }
 

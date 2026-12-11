@@ -42,11 +42,13 @@ namespace {
         for (auto child : CCArrayExt<CCNode*>(node->getChildren())) setOpacityDeep(child, o, skip);
     }
 
+    // Primary reads as the accent, cancel as a plain grey control, a dangerous
+    // action as red: colour marks the kind, as in a system alert.
     ccColor4B colourFor(Dialog::Kind kind) {
         switch (kind) {
-            case Dialog::Kind::Cancel: return BLUE;
+            case Dialog::Kind::Cancel: return {58, 58, 60, 255};
             case Dialog::Kind::Dangerous: return RED3;
-            default: return PINK;
+            default: return theme::NEON_CYAN;
         }
     }
 }
@@ -189,7 +191,7 @@ void Dialog::build(Content content) {
         m_progressTrack->setAnchorPoint({0, 0.5f});
         m_progressTrack->setPosition({-m_progressWidth / 2, y});
         column->addChild(m_progressTrack);
-        m_progressFill = RoundedBox::create({8 * k, 8 * k}, 4 * k, PINK);
+        m_progressFill = RoundedBox::create({8 * k, 8 * k}, 4 * k, theme::NEON_CYAN);
         m_progressFill->setAnchorPoint({0, 0.5f});
         m_progressFill->setPosition({-m_progressWidth / 2, y});
         column->addChild(m_progressFill);

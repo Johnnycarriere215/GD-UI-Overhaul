@@ -288,15 +288,17 @@ void SongSelect::buildFilter() {
     box->setAnchorPoint({0, 0});
     box->setPosition({left - 10 * k, m_win.height - FILTER_HEIGHT * k});
     this->addChild(box, 3);
-    auto caption = makeText(onlineMode() ? "COMMUNITY SEARCH" : "LEVEL SELECT", Weight::SemiBold, 9.5f * k);
-    caption->setColor(theme::rgb(theme::NEON_CYAN));
+    // A clear title, and one plain sentence on how to use the list: the old
+    // caption was tiny and the key hints were a puzzle.
+    auto caption = makeText(onlineMode() ? "Community search" : "Level select", Weight::SemiBold, 15 * k);
+    caption->setColor(theme::TEXT);
     caption->setAnchorPoint({0, 1});
-    caption->setPosition({left + 2 * k, m_win.height - 3 * k});
+    caption->setPosition({left + 2 * k, m_win.height - 4 * k});
     this->addChild(caption, 5);
-    auto keys = makeText("[W/S] NAVIGATE   [ENTER] PLAY   [CTRL+K] COMMANDS", Weight::Regular, 8.5f * k);
+    auto keys = makeText("Scroll to browse  \u00b7  click to preview  \u00b7  Enter to play", Weight::Regular, 10 * k);
     keys->setColor(theme::MUTED);
     keys->setAnchorPoint({1, 1});
-    keys->setPosition({left + box->getContentSize().width - 8 * k, m_win.height - 3 * k});
+    keys->setPosition({left + box->getContentSize().width - 8 * k, m_win.height - 5 * k});
     this->addChild(keys, 5);
     if (onlineMode()) return buildOnlineFilter();
 
@@ -314,7 +316,7 @@ void SongSelect::buildFilter() {
     this->addChild(icon, 5);
 
     float inputScale = 0.8f;
-    m_search = TextInput::create((searchW - 150 * k) / inputScale, "type to search", "outfit-regular.fnt"_spr);
+    m_search = TextInput::create((searchW - 150 * k) / inputScale, "Search by name or creator", "outfit-regular.fnt"_spr);
     // GD's own character filter drops punctuation: allow everything typeable.
     m_search->setCommonFilter(CommonFilter::Any);
     m_search->hideBG();
@@ -517,20 +519,94 @@ void SongSelect::confirmDeleteLevel() {
     });
 }
 
+// --- empty list ---
+
+// A sheet in the middle of the list when there is nothing to show. A search
+// that matches no level used to leave an empty column with no explanation.
+void SongSelect::updateEmptyState() {
+    bool loading = onlineMode() ? browse::results().state == browse::State::Loading
+                                : packMode() && packListState() == packs::State::Loading;
+    bool empty = m_visible.empty() && !m_hasSelection && !loading && !m_starting && !m_pageLaunch;
+    if (!empty) {
+        if (m_empty) m_empty->setVisible(false);
+        return;
+    }
+    int requestState = onlineMode() ? static_cast<int>(browse::results().state) : 0;
+    std::string key = fmt::format("{}|{}|{}|{}|{}", m_query, static_cast<int>(m_kind), onlineMode(), packMode(), requestState);
+    if (!m_empty || key != m_emptyKey) buildEmptyState();
+    if (m_empty) m_empty->setVisible(true);
+}
+
+void SongSelect::buildEmptyState() {
+    float k = m_k;
+    int requestState = onlineMode() ? static_cast<int>(browse::results().state) : 0;
+    m_emptyKey = fmt::format("{}|{}|{}|{}|{}", m_query, static_cast<int>(m_kind), onlineMode(), packMode(), requestState);
+    if (m_empty) {
+        m_empty->removeFromParent();
+        m_empty = nullptr;
+    }
+    m_emptyButtons.clear();
+
+    bool searching = !m_query.empty();
+    bool failed = onlineMode() && browse::results().state == browse::State::Failed;
+    float w = std::min(m_rightW - 70 * k, 420 * k);
+    float h = (searching || failed) ? 170 * k : 130 * k;
+    auto sheet = CCNode::create();
+    sheet->setAnchorPoint({0, 0});
+    sheet->setPosition({(m_rightW - 20 * k - w) / 2, (m_carouselTop + m_carouselBottom - h) / 2});
+    this->addChild(sheet, 3);
+    m_empty = sheet;
+
+    auto bg = RoundedBox::plate({w, h}, k, 16);
+    bg->setAnchorPoint({0, 0});
+    sheet->addChild(bg);
+
+    auto icon = makeIcon(failed ? icon::TRIANGLE_EXCLAMATION : (searching ? icon::SEARCH : icon::CIRCLE_INFO), 22 * k);
+    icon->setColor(theme::LIGHT1);
+    icon->setPosition({w / 2, h - 34 * k});
+    sheet->addChild(icon);
+
+    auto title = makeText(failed ? "Couldn't load" : (searching ? "No levels match" : "Nothing here yet"),
+                          Weight::SemiBold, 17 * k);
+    title->setColor(theme::TEXT);
+    title->setPosition({w / 2, h - 62 * k});
+    sheet->addChild(title);
+
+    std::string body = failed
+        ? "Geometry Dash's servers did not answer. Try again in a moment."
+        : (searching ? fmt::format("Nothing matched \"{}\". Try another name, or clear the search.", m_query)
+                     : (packMode() ? "This list has no levels to show." : "This list is empty."));
+    auto text = makeWrappedText(body, 12 * k, w - 60 * k, theme::MUTED);
+    text->setPosition({30 * k, h - 78 * k});
+    sheet->addChild(text);
+
+    if (searching) {
+        auto& b = addButton(m_emptyButtons, sheet, icon::XMARK, "Clear search", {0, 30 * k}, 30 * k,
+                            theme::GLASS_ELEVATED, [this] {
+            m_query.clear();
+            if (m_search) m_search->setString("");
+            m_folder = 0;
+            if (onlineMode()) {
+                m_request.query.clear();
+                applyOnlineRequest();
+            } else {
+                applyFilter();
+            }
+        });
+        b.node->setPosition({(w - b.node->getContentSize().width) / 2, 30 * k});
+    }
+}
+
 // --- bottom: footer ---
 
 void SongSelect::buildFooter() {
     float k = m_k;
     // The bottom dock: dark glass with a neon rule, holding the level actions.
-    auto bar = CCLayerColor::create({9, 11, 22, 230}, m_win.width, m_footerH);
+    auto bar = CCLayerColor::create({22, 22, 24, 236}, m_win.width, m_footerH);
     this->addChild(bar, 4);
-    auto rule = CCLayerColor::create(theme::withAlpha(theme::NEON_CYAN, 90), m_win.width, 1.f);
+    auto rule = CCLayerColor::create(theme::withAlpha(theme::TEXT, 28), m_win.width, 1.f);
     rule->setPosition({0, m_footerH - 1.f});
     this->addChild(rule, 5);
-    // Gold hairline under it, like the reference's footer trim.
-    auto goldRule = CCLayerColor::create(theme::withAlpha(theme::GOLD, 55), m_win.width, 1.f);
-    goldRule->setPosition({0, m_footerH - 4.f * k});
-    this->addChild(goldRule, 5);
 
     float h = m_footerH - 10 * k;
     float y = m_footerH / 2;

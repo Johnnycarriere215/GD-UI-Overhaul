@@ -85,11 +85,11 @@ namespace songselect {
     inline constexpr float ONLINE_QUERY_DEBOUNCE = 350;
     inline constexpr float ONLINE_FILTER_DEBOUNCE = 150;
 
-    inline constexpr ccColor4B PANEL_BG {15, 18, 32, 235};
-    inline constexpr ccColor4B PANEL_HOVER {26, 40, 66, 245};
+    inline constexpr ccColor4B PANEL_BG {30, 30, 32, 240};
+    inline constexpr ccColor4B PANEL_HOVER {58, 58, 60, 245};
     inline constexpr ccColor4B PINK {255, 63, 164, 255};
     inline constexpr ccColor4B PURPLE {124, 58, 237, 255};
-    inline constexpr ccColor4B TAB {22, 27, 46, 245};
+    inline constexpr ccColor4B TAB {42, 42, 44, 245};
 
     // Kept between visits (and across a round trip into gameplay), per kind.
     struct Remembered {

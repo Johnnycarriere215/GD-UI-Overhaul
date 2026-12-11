@@ -125,10 +125,9 @@ protected:
         m_width = std::max(70.f * k, text->getScaledContentSize().width + 20.f * k);
         this->setContentSize({m_width, m_height});
 
-        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 4 * k,
-                                     theme::withAlpha(theme::NEON_CYAN, 42));
-        m_hover->setChamfer(8 * k);
-        m_hover->setBorder(1.f * k, theme::withAlpha(theme::NEON_CYAN, 90));
+        m_hover = RoundedBox::create({m_width - 4 * k, m_height - 8 * k}, 8 * k,
+                                     theme::withAlpha(theme::TEXT, 22));
+        m_hover->setBorder(1.f * k, theme::withAlpha(theme::TEXT, 40));
         m_hover->setPosition({m_width / 2, m_height / 2});
         m_hover->setOpacity(0);
         this->addChild(m_hover);
@@ -203,11 +202,16 @@ bool BottomDock::init(float k) {
     m_back->setAnchorPoint({0, 0});
     m_content->addChild(m_back, -1);
 
-    // Neon accent along the top edge of the glass.
+    // Neon accent along the top edge of the glass, with the reference's gold
+    // rule above it.
     auto glow = RoundedBox::create({10, 2 * k}, k, theme::withAlpha(theme::NEON_CYAN, 130));
     glow->setAnchorPoint({0, 0});
     glow->setID("dock-glow"_spr);
     m_content->addChild(glow, 0);
+    auto trim = RoundedBox::create({10, 1.f * k}, 0, theme::withAlpha(theme::TEXT, 40));
+    trim->setAnchorPoint({0, 0});
+    trim->setID("dock-trim"_spr);
+    m_content->addChild(trim, 0);
 
     this->setAnchorPoint({0.5f, 0});
     this->setVisible(false);
@@ -274,13 +278,14 @@ void BottomDock::layout() {
     m_content->setPosition({(width - width * scale) / 2, 0});
     m_back->setContentSize({width, DOCK_HEIGHT * m_k});
     m_back->setPosition({0, DOCK_MARGIN * m_k});
-    for (auto child : CCArrayExt<CCNode*>(m_content->getChildren())) {
-        if (auto box = typeinfo_cast<RoundedBox*>(child); box && box != m_back) {
-            if (box->getContentSize().height <= 3 * m_k) {
-                box->setContentSize({width - 40 * m_k, box->getContentSize().height});
-                box->setPosition({20 * m_k, DOCK_MARGIN * m_k + DOCK_HEIGHT * m_k - 2 * m_k});
-            }
-        }
+    float top = DOCK_MARGIN * m_k + DOCK_HEIGHT * m_k;
+    if (auto glow = m_content->getChildByID("dock-glow"_spr)) {
+        glow->setContentSize({width - 40 * m_k, glow->getContentSize().height});
+        glow->setPosition({20 * m_k, top - 2 * m_k});
+    }
+    if (auto trim = m_content->getChildByID("dock-trim"_spr)) {
+        trim->setContentSize({width * 0.22f, trim->getContentSize().height});
+        trim->setPosition({width / 2, top + 2 * m_k});
     }
 }
 
