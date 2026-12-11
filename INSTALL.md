@@ -130,13 +130,13 @@ This fork builds **Windows and Android only**. GD 2.2091's macOS bindings are st
 
 1. GD starts with a black loading screen and a spinner, then Synthwave UI's intro. Click or tap the big logo to go to the menu.
 2. The main menu is the button bar in the middle: **settings**, **play**, **create**, **browse**, **icons** and **exit**. Play opens your levels (classic, platformer, daily, weekly, event), browse opens online levels, create opens your own levels and lists.
-3. The synthwave status bar along the top shows your profile and currencies on the left, and the clock, FPS, volume, search and menu buttons on the right. The floating dock at the bottom has Icon Kit, Level Editor, Leaderboards, Community and Settings on `[1]`–`[5]`; other mods' buttons sit in its separated tray.
+3. The status bar along the top has your profile badge and the navigation tabs on the left. On the right it has the clock, FPS, volume, the search pill, other mods' buttons and the currency chips. The floating dock at the bottom has **Icon kit**, **Editor**, **Ranks**, **Online** and **Settings** on `[1]`–`[5]`, then a Palette slot; other mods' buttons sit in its separated tray.
 4. In level select, the list is on the left and the selected level's preview card is on the right. Use `W`/`S` or the mouse to move, `Enter` to play, `Ctrl+F` to search and `Ctrl+K` for the command palette.
-4. **Settings** has both Synthwave UI's options and GD's own. Use the search box at the top to find anything.
+5. **Settings** has both Synthwave UI's options and GD's own. Use the search box at the top to find anything.
 
 Things worth knowing:
 
-- **The synthwave pause menu and results screen are off by default.** Turn them on in settings with **Pause and results**.
+- **The synthwave pause menu and results screen are off by default.** Turn them on in settings with **Lazer pause and results**.
 - The menu plays songs from levels you've downloaded. Turn it off with **Menu music player** if you want GD's menu loop.
 - **Level Thumbnails** (`cdc.level_thumbnails`, from Geode's mod browser) is optional but recommended: it puts each level's picture on song select, the level page and the background.
 
@@ -155,7 +155,7 @@ Your GD progress is GD's own save. Synthwave UI doesn't touch it, so removing th
 
 ## When something goes wrong
 
-**GD crashed.** Geode tells you on the next start. The crash log is in Geode's `crashlogs` folder, next to `mods` (Windows: `Geometry Dash/geode/crashlogs`; Android: `Android/media/com.geode.launcher/game/geode/crashlogs`; macOS: inside `Geometry Dash.app/Contents/geode/crashlogs`). [Open an issue](https://github.com/Johnnycarriere215/GD-UI-Overhaul/issues) with that file and what you were doing.
+**GD crashed.** Geode tells you on the next start. The crash log is in Geode's `crashlogs` folder, next to `mods` (Windows: `Geometry Dash/geode/crashlogs`; Android: `Android/media/com.geode.launcher/game/geode/crashlogs`). [Open an issue](https://github.com/Johnnycarriere215/GD-UI-Overhaul/issues) with that file and what you were doing.
 
 **The menus still look like normal GD.**
 - Check that Synthwave UI is in Geode's mod list and enabled.
@@ -165,6 +165,6 @@ Your GD progress is GD's own save. Synthwave UI doesn't touch it, so removing th
 
 **"Invalid file" when installing.** The download got broken or renamed. Download it again and make sure it ends in `.geode`.
 
-**An update didn't seem to apply.** Restart GD once more. On Android, close it from recent apps first. If it's still the old version (the **Check for updates** button in Synthwave UI settings shows the version you're running), replace the file by hand as described in [Updating](#updating).
+**An update didn't seem to apply.** Restart GD once more. On Android, close it from recent apps first. If it's still the old version (Geode's mod list shows which version is installed), replace the file by hand as described in [Updating](#updating).
 
 **Another mod's menu or button is missing or misbehaves with Synthwave UI.** Synthwave UI replaces GD's menus, so mods that add buttons there can end up somewhere else (most move to the toolbar or the matching page) or not show at all. [Open an issue](https://github.com/Johnnycarriere215/GD-UI-Overhaul/issues) and name the mod.

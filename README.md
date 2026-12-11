@@ -112,7 +112,7 @@ All settings are in Geode: **Mods → Synthwave UI → Settings**, or the settin
 | Intro and outro | Startup animation and the quit sequence |
 | osu! cursor | A cursor that squashes and glows when you click |
 
-Settings marked *next menu load* apply when the menu is built again.
+A few settings take effect the next time the menu loads. Their description in Geode says so.
 
 ## Compatibility
 
