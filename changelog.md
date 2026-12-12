@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.11
+
+- A short hint under the settings title lists the keys: the arrows move between rows and change a value, Enter or Space use a row, `/` or `Ctrl+F` searches, and `PageUp` and `PageDown` change section
+
 ## v0.1.10
 
 - The settings page works from the keyboard alone: `/` or `Ctrl+F` puts the cursor in the search box, `PageUp` and `PageDown` go to the section before or after this one, and with no row focused the left and right arrows change section too. At the top or bottom of a section the up and down arrows carry on into the one next to it

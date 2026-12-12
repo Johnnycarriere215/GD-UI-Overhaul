@@ -133,7 +133,18 @@ bool SettingsOverlay::init(float topInset) {
     subtitle->setAnchorPoint({0, 1});
     subtitle->setPosition({m_padLeft, -66 * m_k});
     m_scroll->content()->addChild(subtitle, 1);
-    m_expandableHeight = 108 * m_k;
+    // The keyboard hint, under the subtitle: it scrolls away with the header.
+    auto keysRow = makeText("arrows move and change values, Enter or Space use a row", Weight::Regular, 12 * m_k);
+    keysRow->setColor(theme::CONTENT2);
+    keysRow->setAnchorPoint({0, 1});
+    keysRow->setPosition({m_padLeft, -89 * m_k});
+    m_scroll->content()->addChild(keysRow, 1);
+    auto keysSection = makeText("/ or Ctrl+F searches, PageUp and PageDown change section", Weight::Regular, 12 * m_k);
+    keysSection->setColor(theme::CONTENT2);
+    keysSection->setAnchorPoint({0, 1});
+    keysSection->setPosition({m_padLeft, -105 * m_k});
+    m_scroll->content()->addChild(keysSection, 1);
+    m_expandableHeight = 128 * m_k;
     m_fixedHeight = (SEARCH_HEIGHT + SEARCH_PADDING * 2) * m_k;
 
     // --- the pinned search bar (the sections container's FixedHeader) and its
