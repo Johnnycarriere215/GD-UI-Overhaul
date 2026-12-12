@@ -73,6 +73,8 @@ protected:
     // Rows the arrow keys can land on, top to bottom.
     std::vector<SettingsRow*> visibleRows();
     void setFocusedRow(SettingsRow* row);
+    // Keyboard: scroll the sidebar to the next or previous section.
+    bool stepSection(int dir);
     // Scrolls the list so the row is not under the pinned search bar.
     void scrollRowIntoView(SettingsRow* row);
 

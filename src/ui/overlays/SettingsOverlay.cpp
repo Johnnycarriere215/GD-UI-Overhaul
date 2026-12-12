@@ -484,13 +484,41 @@ void SettingsOverlay::scrollRowIntoView(SettingsRow* row) {
     if (std::abs(target - scroll) > 0.5f) m_scroll->scrollTo(std::clamp(target, 0.f, m_scroll->maxScroll()));
 }
 
+bool SettingsOverlay::stepSection(int dir) {
+    // The sections that show right now, in the sidebar's order.
+    std::vector<int> shown;
+    for (size_t i = 0; i < m_sections.size(); i++) {
+        if (m_sections[i].visible) shown.push_back(int(i));
+    }
+    if (shown.empty()) return false;
+    int at = -1;
+    for (size_t i = 0; i < shown.size(); i++) {
+        if (shown[i] == m_currentSection) at = int(i);
+    }
+    if (at < 0) at = dir > 0 ? -1 : int(shown.size());
+    int next = std::clamp(at + dir, 0, int(shown.size()) - 1);
+    if (next == at) return true;
+    setFocusedRow(nullptr);
+    scrollToSection(shown[next]);
+    return true;
+}
+
 bool SettingsOverlay::handleKey(enumKeyCodes key) {
     if (!m_open || m_slide.get() < 0.5f) return false;
     // The search box takes the typing keys; Down leaves it for the rows.
     if (m_search->isFocused()) {
         if (key != KEY_Down) return false;
         m_search->unfocus();
+    } else if (key == KEY_Slash
+               || (key == KEY_F && CCKeyboardDispatcher::get()->getControlKeyPressed())) {
+        // "/" or Ctrl+F puts the cursor in the search box.
+        setFocusedRow(nullptr);
+        m_search->focus();
+        return true;
     }
+
+    // PageUp and PageDown go to the section before or after this one.
+    if (key == KEY_PageUp || key == KEY_PageDown) return stepSection(key == KEY_PageDown ? 1 : -1);
 
     auto rows = visibleRows();
     if (rows.empty()) return false;
@@ -506,8 +534,16 @@ bool SettingsOverlay::handleKey(enumKeyCodes key) {
         setFocusedRow(rows[next]);
         return true;
     }
-    if (index < 0) return false;
+    if (index < 0) {
+        // With no row in focus, the left and right arrows change section.
+        if (key == KEY_Left) return stepSection(-1);
+        if (key == KEY_Right) return stepSection(1);
+        return false;
+    }
     if (key == KEY_Enter || key == KEY_NumEnter || key == KEY_Space) return rows[index]->activate();
+    // The arrows change section once they run out of rows.
+    if (key == KEY_Up && index == 0) return stepSection(-1);
+    if (key == KEY_Down && index == int(rows.size()) - 1) return stepSection(1);
     if (key == KEY_Left || key == KEY_Right) return rows[index]->step(key == KEY_Right ? 1 : -1);
     return false;
 }
@@ -681,6 +717,11 @@ void SettingsOverlay::update(float dt) {
     if (!m_open && m_slide.get() <= 0.001f) this->setVisible(false);
     // e.g. logging in swaps "log in" for "save" / "load"; a note opening under a row.
     if (m_open && layoutChanged()) applyFilter(m_search->getString(), false);
+    // A search or a change can take the focused row out of the list.
+    if (m_focusedRow && (!m_focusedRow->isVisible() || !m_focusedRow->applicable()
+        || m_focusedRow->getParent() == nullptr)) {
+        setFocusedRow(nullptr);
+    }
     g_overlayOpen = m_open;
     if (!this->isVisible()) return;
 

@@ -4,7 +4,7 @@ A calm, system-styled HUD for Geometry Dash's menus and level select.
 
 Grey glass, one accent colour, rounded sheets with hairline edges, a top bar with navigation tabs, a floating dock, and a two-column level select built around a large preview card. Everything is drawn in code and ships in one `.geode` file.
 
-**Version v0.1.9** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
+**Version v0.1.10** · [Download](https://github.com/Johnnycarriere215/GD-UI-Overhaul/releases) · [Install guide](INSTALL.md) · [Changelog](changelog.md)
 
 > [!IMPORTANT]
 > Synthwave UI is a personal fork of [Lazer UI](https://github.com/kamol1dn/GD-lazer) by Kamol1dn. It is **not** the upstream mod, it is **not** on Geode's index, and it never contacts the upstream repository or installs upstream releases.
@@ -84,7 +84,9 @@ No file in GD's `Resources/` folder, sprite sheet, save file or executable is ch
 | `Ctrl+F` | Jump to the level search |
 | `1` – `5` | Icon kit, Editor, Ranks, Online, Settings |
 | `W` / `S` | Move through the level list |
-| Arrow keys | In the settings page: up and down move between rows, left and right change a value |
+| Arrow keys | In the settings page: up and down move between rows, left and right change a value. With no row focused, left and right change section |
+| `/` or `Ctrl+F` | In the settings page: put the cursor in the search box |
+| `PageUp` / `PageDown` | In the settings page: go to the section before or after this one |
 | `Enter` | Play the selected level, or confirm. In the settings page: flip the switch or press the button on the focused row |
 | `Escape` | Close the palette or the current page |
 | `Tab` | Left for other mods, such as Eclipse |

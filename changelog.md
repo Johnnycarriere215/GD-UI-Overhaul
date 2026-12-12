@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.10
+
+- The settings page works from the keyboard alone: `/` or `Ctrl+F` puts the cursor in the search box, `PageUp` and `PageDown` go to the section before or after this one, and with no row focused the left and right arrows change section too. At the top or bottom of a section the up and down arrows carry on into the one next to it
+- A search that hides the focused row now clears the focus, so the page never keeps a highlight on a row it cannot show
+
 ## v0.1.9
 
 - The settings page works from the keyboard: the up and down arrows move between rows, the left and right ones change a slider or a choice, and Enter or Space flips a switch or presses a button. The focused row lights up and the list scrolls to it
