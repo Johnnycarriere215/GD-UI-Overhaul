@@ -574,6 +574,29 @@ void FormButtonRow::update(float dt) {
     m_content->setScale(m_scale.get());
 }
 
+// --- keyboard ---
+
+bool FormToggleRow::activate() {
+    auto size = this->getContentSize();
+    this->onClick({size.width / 2, size.height / 2});
+    return true;
+}
+
+bool FormSliderRow::step(int dir) {
+    if (!m_set || dir == 0) return false;
+    float value = std::clamp(m_value + dir * 0.02f, 0.f, 1.f);
+    if (value == m_value) return true;
+    m_set(value);
+    setValue(value, true);
+    playTick();
+    return true;
+}
+
+bool FormButtonRow::activate() {
+    this->onClick({0, 0});
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 
 FormSubsectionHeaderRow* FormSubsectionHeaderRow::create(std::string const& title, float width, float k) {

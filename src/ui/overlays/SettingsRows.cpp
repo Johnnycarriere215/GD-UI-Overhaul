@@ -445,4 +445,37 @@ void ButtonRow::update(float dt) {
     m_bg->setFillColor(theme::lerp(base, {255, 255, 255, 255}, m_enabled ? t : 0.f));
 }
 
+// --- keyboard ---
+
+bool ToggleRow::activate() {
+    this->onClick({0, 0});
+    return true;
+}
+
+bool SliderRow::step(int dir) {
+    if (!m_set || dir == 0) return false;
+    float value = std::clamp(m_value + dir * 0.02f, 0.f, 1.f);
+    if (value == m_value) return true;
+    m_set(value);
+    m_value = value;
+    layoutBar();
+    playTick();
+    return true;
+}
+
+bool ChoiceRow::step(int dir) {
+    if (!m_step || dir == 0) return false;
+    sfx::play(sfx::sound::CHECK_ON);
+    m_step(dir);
+    m_flash.set(1.f);
+    m_flash.to(0.f, 300, Easing::OutQuint);
+    refresh();
+    return true;
+}
+
+bool ButtonRow::activate() {
+    this->onClick({0, 0});
+    return true;
+}
+
 } // namespace lazer

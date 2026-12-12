@@ -12,6 +12,7 @@ namespace lazer {
 // plain rows in SettingsRows.hpp.
 class FormRow : public SettingsRow {
 public:
+    void setKeyboardFocused(bool focused) override { setFocused(focused); }
     void setHovered(bool hovered) override;
     void hoverAt(cocos2d::CCPoint local) override;
     void update(float dt) override;
@@ -68,6 +69,7 @@ class FormToggleRow : public FormRow {
 public:
     static FormToggleRow* create(std::string const& label, float width, float k,
                                  std::function<bool()> get, std::function<bool()> toggle);
+    bool activate() override;
     void onClick(cocos2d::CCPoint local) override;
     void hoverAt(cocos2d::CCPoint local) override;
     void refresh() override;
@@ -99,6 +101,7 @@ public:
     static FormSliderRow* create(std::string const& label, float width, float k,
                                  std::function<float()> get, std::function<void(float)> set,
                                  std::function<std::string(float)> format);
+    bool step(int dir) override;
     // The default's position on the bar (0..1): osu! marks it with a line.
     void setDefaultPosition(float value) { m_defaultValue = value; }
 
@@ -148,6 +151,7 @@ class FormButtonRow : public SettingsRow {
 public:
     static FormButtonRow* create(std::string const& label, float width, float k,
                                  std::function<void()> action, bool dangerous = false);
+    bool activate() override;
     void setHovered(bool hovered) override;
     void setPressed(bool pressed) override;
     void onClick(cocos2d::CCPoint local) override;

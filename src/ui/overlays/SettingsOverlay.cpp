@@ -428,8 +428,9 @@ void SettingsOverlay::close() {
     m_slide.to(0.f, TRANSITION, Easing::OutQuint);
     if (m_hoveredRow) { m_hoveredRow->setHovered(false); m_hoveredRow = nullptr; }
     m_tooltip->setVisible(false);
-    // Drop keyboard focus from the search box.
+    // Drop keyboard focus from the search box and the rows.
     m_search->unfocus();
+    setFocusedRow(nullptr);
 }
 
 bool SettingsOverlay::back() {
@@ -440,6 +441,75 @@ bool SettingsOverlay::back() {
     }
     close();
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// Keyboard
+
+std::vector<SettingsRow*> SettingsOverlay::visibleRows() {
+    std::vector<SettingsRow*> rows;
+    for (auto& s : m_sections) {
+        if (!s.visible) continue;
+        for (auto row : s.rows) {
+            if (row->kind() == SettingsRow::Kind::Item && row->isVisible() && row->applicable()) rows.push_back(row);
+        }
+    }
+    return rows;
+}
+
+void SettingsOverlay::setFocusedRow(SettingsRow* row) {
+    if (m_focusedRow == row) return;
+    if (m_focusedRow) m_focusedRow->setKeyboardFocused(false);
+    m_focusedRow = row;
+    if (!row) return;
+    row->setKeyboardFocused(true);
+    scrollRowIntoView(row);
+}
+
+void SettingsOverlay::scrollRowIntoView(SettingsRow* row) {
+    if (!m_scroll || !row) return;
+    // The list's own coordinates: 0 at the top of the content, growing down.
+    float height = row->getContentSize().height;
+    float top = -row->getPositionY() - height;
+    float bottom = top + height;
+    float scroll = m_scroll->scroll();
+    float view = m_scroll->getContentSize().height;
+    float margin = 10 * m_k;
+    // The search bar stays over the top of the list.
+    float above = scroll + m_fixedHeight + margin;
+    float below = scroll + view - margin;
+    float target = scroll;
+    if (top < above) target = scroll - (above - top);
+    else if (bottom > below) target = scroll + (bottom - below);
+    if (std::abs(target - scroll) > 0.5f) m_scroll->scrollTo(std::clamp(target, 0.f, m_scroll->maxScroll()));
+}
+
+bool SettingsOverlay::handleKey(enumKeyCodes key) {
+    if (!m_open || m_slide.get() < 0.5f) return false;
+    // The search box takes the typing keys; Down leaves it for the rows.
+    if (m_search->isFocused()) {
+        if (key != KEY_Down) return false;
+        m_search->unfocus();
+    }
+
+    auto rows = visibleRows();
+    if (rows.empty()) return false;
+    int index = -1;
+    for (size_t i = 0; i < rows.size(); i++) {
+        if (rows[i] == m_focusedRow) index = int(i);
+    }
+
+    if (key == KEY_Down || key == KEY_Up) {
+        int dir = key == KEY_Down ? 1 : -1;
+        int next = index < 0 ? (dir > 0 ? 0 : int(rows.size()) - 1)
+                            : std::clamp(index + dir, 0, int(rows.size()) - 1);
+        setFocusedRow(rows[next]);
+        return true;
+    }
+    if (index < 0) return false;
+    if (key == KEY_Enter || key == KEY_NumEnter || key == KEY_Space) return rows[index]->activate();
+    if (key == KEY_Left || key == KEY_Right) return rows[index]->step(key == KEY_Right ? 1 : -1);
+    return false;
 }
 
 // ---------------------------------------------------------------------------

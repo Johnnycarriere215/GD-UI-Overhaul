@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.9
+
+- The settings page works from the keyboard: the up and down arrows move between rows, the left and right ones change a slider or a choice, and Enter or Space flips a switch or presses a button. The focused row lights up and the list scrolls to it
+- **Tilt parallax** now reads off while **Reduce motion** is on, with a note that says why, instead of showing a value that does nothing
+
 ## v0.1.8
 
 - Recent searches: with the level-select search box focused and empty, your last searches show as chips under it. One tap fills the box in. The list is kept across restarts

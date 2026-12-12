@@ -200,7 +200,25 @@ void buildSettings(SettingsOverlay* overlay, MenuLayer* menu, MenuBackground* ba
     modToggle("Reduce motion", "reduce-motion",
               "Stops the menus drifting with the mouse and the buttons bouncing to the music. Applies at once.");
 #ifdef GEODE_IS_MOBILE
-    modToggle("Tilt parallax", "tilt-parallax", "Move the menu with the phone's tilt (gyroscope and accelerometer).");
+    {
+        // With motion reduced, tilt does nothing, so the switch reads off and
+        // stays put; the saved value comes back when the switch is turned off.
+        auto tilt = FormToggleRow::create(
+            "Tilt parallax", w, k,
+            [mod, still] { return !still() && mod->getSettingValue<bool>("tilt-parallax"); },
+            [mod, still] {
+                if (still()) return false;
+                bool on = !mod->getSettingValue<bool>("tilt-parallax");
+                mod->setSettingValue<bool>("tilt-parallax", on);
+                return on;
+            });
+        tilt->setTooltip("Move the menu with the phone's tilt (gyroscope and accelerometer).");
+        tilt->setNote(SettingsRow::NoteType::Informational, "Off while Reduce motion is on.", still);
+        if (auto setting = mod->getSetting("tilt-parallax")) {
+            tilt->setDefault([setting] { return setting->isDefaultValue(); }, [setting] { setting->reset(); });
+        }
+        overlay->addRow(tilt);
+    }
 #endif
 
     overlay->addSubsection("Intro");

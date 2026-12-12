@@ -32,6 +32,13 @@ public:
     // Re-read the underlying value (e.g. when the overlay opens).
     virtual void refresh() {}
 
+    // Keyboard: the left and right arrows step a value, Enter and Space use
+    // the row. Both return whether the row did something.
+    virtual bool step(int) { return false; }
+    virtual bool activate() { return false; }
+    // Rows that draw a focus of their own light it while the arrows are on them.
+    virtual void setKeyboardFocused(bool) {}
+
     // Revert to default (SettingsItemV2): rows that know their setting's
     // default show osu!'s revert button while it's changed.
     void setDefault(std::function<bool()> isDefault, std::function<void()> reset) {
@@ -86,6 +93,7 @@ class ToggleRow : public SettingsRow {
 public:
     static ToggleRow* create(std::string const& label, float width, float k,
                              std::function<bool()> get, std::function<bool()> toggle);
+    bool activate() override;
     void setHovered(bool hovered) override;
     void onClick(cocos2d::CCPoint local) override;
     void refresh() override;
@@ -115,6 +123,7 @@ public:
     static SliderRow* create(std::string const& label, float width, float k,
                              std::function<float()> get, std::function<void(float)> set,
                              std::function<std::string(float)> format);
+    bool step(int dir) override;
     void setHovered(bool hovered) override;
     bool wantsDrag() const override { return true; }
     void onDrag(cocos2d::CCPoint local) override;
@@ -171,6 +180,7 @@ class ChoiceRow : public SettingsRow {
 public:
     static ChoiceRow* create(std::string const& label, float width, float k,
                              std::function<std::string()> value, std::function<void(int)> step);
+    bool step(int dir) override;
     void setHovered(bool hovered) override;
     void onClick(cocos2d::CCPoint local) override;
     void refresh() override;
@@ -197,6 +207,7 @@ class ButtonRow : public SettingsRow {
 public:
     static ButtonRow* create(std::string const& label, float width, float k,
                              std::function<void()> action, bool dangerous = false);
+    bool activate() override;
     void setHovered(bool hovered) override;
     void onClick(cocos2d::CCPoint local) override;
     void update(float dt) override;

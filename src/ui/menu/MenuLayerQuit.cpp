@@ -196,6 +196,9 @@ void LazerMenuLayer::keyDown(enumKeyCodes key, double timestamp) {
         f->palette->open();
         return;
     }
+    // The settings panel: the arrows move between rows and change values,
+    // Enter and Space use the row.
+    if (f->settings && f->settings->isOpen() && f->settings->handleKey(key)) return;
     // Typing in the friends page's search box: Enter searches.
     if (f->friends && f->friends->handleKey(key)) return;
 

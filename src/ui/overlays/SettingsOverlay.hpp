@@ -42,6 +42,9 @@ public:
     bool isOpen() const { return m_open; }
     // Escape: clears the search first, then closes. Returns true if handled.
     bool back();
+    // Keyboard: the up and down arrows move between rows, the left and right
+    // ones step a value, Enter and Space use the row. Returns true if handled.
+    bool handleKey(cocos2d::enumKeyCodes key);
 
     void update(float dt) override;
     void onEnter() override;
@@ -67,6 +70,11 @@ protected:
     void scrollToSection(int index);
     void updateSidebar(float dt, bool interactive, cocos2d::CCPoint mouse);
     void updateTooltip(float dt, SettingsRow* hovered);
+    // Rows the arrow keys can land on, top to bottom.
+    std::vector<SettingsRow*> visibleRows();
+    void setFocusedRow(SettingsRow* row);
+    // Scrolls the list so the row is not under the pinned search bar.
+    void scrollRowIntoView(SettingsRow* row);
 
     struct Section {
         std::string name;
@@ -130,6 +138,7 @@ protected:
     bool m_rowDragging = false;
     int m_pressedSection = -1; // a touch on a dimmed section: scrolls there
     SettingsRow* m_hoveredRow = nullptr;
+    SettingsRow* m_focusedRow = nullptr; // where the arrow keys are
     int m_pressedSidebar = -1;
     cocos2d::CCNode* m_backButton = nullptr;
     cocos2d::CCLabelBMFont* m_backIcon = nullptr;
